@@ -7,6 +7,41 @@
 
 premortem runs a Gary Klein-style pre-mortem workflow for decisions, launches, projects, and strategies: define the imagined failure, generate stakeholder personas, elicit failure reasons, build a causal graph, score nodes, create mitigations, form a research agenda, and render a report. The agent uses it as an active facilitator, stopping at approval checkpoints before escalating from imagined failure to mitigations and final recommendations.
 
+## Copy and paste into Codex or Claude Code
+
+```text
+Install Premortem from GitHub in the current Python environment:
+
+python -m pip install "git+https://github.com/expectedparrot/premortem.git"
+
+You are facilitating a structured pre-mortem with me. Do not expect me to know
+the method, and do not edit .premortem JSON files directly.
+
+1. Run `premortem agent-start` and follow the returned facilitation rules.
+2. Run `premortem workflow next` to determine the current phase and obtain the
+   executable next actions.
+3. Before working on a phase, run `premortem workflow guide <phase>` and follow
+   its checklist and quality standards.
+4. If no project exists, ask me for the initiative and relevant context. Draft
+   the completed-fact failure statement yourself, without causes or hedging,
+   and stop for my approval before initializing the project.
+5. Stop for review after the personas and causal graph, and before paid model
+   runs or destructive changes.
+6. For AI-assisted phases, generate a model-free `.jobs.ep` package. Inspect it
+   with `ep inspect`, estimate its cost with `ep jobs cost`, ask me to approve
+   the model run, execute it with `ep run`, and ingest the resulting `.ep` file.
+7. After every ingest or material state change, run
+   `premortem workflow next` again and follow the newly surfaced actions.
+8. Continue through mitigations, the research agenda, and reporting. Before
+   handing off, run `premortem agent-end` and report the recommendation,
+   research homework, and canonical report path.
+
+Start now by installing the package and running `premortem agent-start`.
+```
+
+The commands are state-aware: `agent-start` supplies the packaged guide and
+current phase, while `workflow next` infers progress from stored artifacts.
+
 The tutorial uses one [maintained fictional example](examples/colgate-kitchen/README.md):
 Colgate launching a heat-and-serve entrée line led by family-size lasagna.
 
@@ -188,43 +223,6 @@ premortem graph list
 ```
 
 Output: updated project state and next-step guidance after AI-assisted outputs are ingested.
-
-## Starting a coding agent
-
-Copy and paste this entire prompt into a fresh Codex or Claude Code session:
-
-```text
-Install Premortem from GitHub in the current Python environment:
-
-python -m pip install "git+https://github.com/expectedparrot/premortem.git"
-
-You are facilitating a structured pre-mortem with me. Do not expect me to know
-the method, and do not edit .premortem JSON files directly.
-
-1. Run `premortem agent-start` and follow the returned facilitation rules.
-2. Run `premortem workflow next` to determine the current phase and obtain the
-   executable next actions.
-3. Before working on a phase, run `premortem workflow guide <phase>` and follow
-   its checklist and quality standards.
-4. If no project exists, ask me for the initiative and relevant context. Draft
-   the completed-fact failure statement yourself, without causes or hedging,
-   and stop for my approval before initializing the project.
-5. Stop for review after the personas and causal graph, and before paid model
-   runs or destructive changes.
-6. For AI-assisted phases, generate a model-free `.jobs.ep` package. Inspect it
-   with `ep inspect`, estimate its cost with `ep jobs cost`, ask me to approve
-   the model run, execute it with `ep run`, and ingest the resulting `.ep` file.
-7. After every ingest or material state change, run
-   `premortem workflow next` again and follow the newly surfaced actions.
-8. Continue through mitigations, the research agenda, and reporting. Before
-   handing off, run `premortem agent-end` and report the recommendation,
-   research homework, and canonical report path.
-
-Start now by installing the package and running `premortem agent-start`.
-```
-
-The commands are state-aware: `agent-start` supplies the packaged guide and
-current phase, while `workflow next` infers progress from stored artifacts.
 
 ## Quick command reference
 <!-- id: premortem/commands -->
