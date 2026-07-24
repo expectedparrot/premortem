@@ -41,10 +41,11 @@ CHECKLISTS: dict[str, list[str]] = {
         "Build, inspect, run, and ingest a research-agenda .ep job.",
         "Check that each item has an assumption, method, population, and decision threshold.",
     ],
-    "summary-report": [
-        "Build, inspect, run, and ingest an executive-summary .ep job.",
-        "Generate the interactive HTML report.",
-        "Write or compile the standard report if using a study scaffold.",
+    "report-context": [
+        "Export the canonical report-context JSON bundle.",
+        "Check coverage gaps and optional source-material warnings.",
+        "Give the bundle to a writing agent with the audience and desired format.",
+        "Treat direct Markdown or HTML rendering as optional convenience output.",
     ],
 }
 
@@ -57,7 +58,7 @@ PHASE_DOCS = {
     "causal-graph": "causal-graph",
     "mitigations": "mitigations",
     "research-agenda": "research-agenda",
-    "summary-report": "reporting",
+    "report-context": "reporting",
 }
 
 
@@ -97,9 +98,28 @@ def infer_phase(store: ProjectStore) -> str:
         return "mitigations"
     if not (output_dir / "results_research_agenda.json").exists():
         return "research-agenda"
-    if not (output_dir / "results_exec_summary.json").exists():
-        return "summary-report"
+    if not _report_context_is_current(store):
+        return "report-context"
     return "complete"
+
+
+def _report_context_is_current(store: ProjectStore) -> bool:
+    context_path = store.root / "output" / "report-context.json"
+    if not context_path.exists():
+        return False
+    source_paths = [
+        store.meta_path,
+        *store.root.glob("personas/*.json"),
+        *store.root.glob("reasons/*.json"),
+        *store.root.glob("graph/nodes/*.json"),
+        *store.root.glob("graph/edges/*.json"),
+        *store.root.glob("scores/*.json"),
+        *store.root.glob("mitigations/*.json"),
+        *store.root.glob("output/results_research_agenda.json"),
+        *store.root.glob("output/results_exec_summary.json"),
+    ]
+    context_mtime = context_path.stat().st_mtime_ns
+    return all(path.stat().st_mtime_ns <= context_mtime for path in source_paths if path.exists())
 
 
 def artifacts(store: ProjectStore) -> list[dict[str, Any]]:
@@ -110,6 +130,7 @@ def artifacts(store: ProjectStore) -> list[dict[str, Any]]:
         (store.root / "output" / "results_mitigations.json", "premortem_output"),
         (store.root / "output" / "results_research_agenda.json", "premortem_output"),
         (store.root / "output" / "results_exec_summary.json", "premortem_output"),
+        (store.root / "output" / "report-context.json", "premortem_output"),
         (store.root / "output" / "report.html", "premortem_output"),
         (study_root / "writeup" / "report.md", "macaw_writeup"),
         (study_root / "writeup" / "premortem_report.html", "macaw_writeup"),
@@ -207,17 +228,21 @@ def next_steps(phase: str) -> list[dict[str, str]]:
             {"label": "Run after model approval", "command": "ep run jobs/research-agenda.jobs.ep --model <model-name> --output jobs/research-agenda-results.ep"},
             {"label": "Ingest research agenda", "command": "premortem ingest research-agenda --from jobs/research-agenda-results.ep"},
         ],
-        "summary-report": [
-            {"label": "Build summary Jobs", "command": "premortem job generate summary --output jobs/summary.jobs.ep"},
-            {"label": "Inspect summary Jobs", "command": "ep inspect jobs/summary.jobs.ep"},
-            {"label": "Estimate run cost", "command": "ep jobs cost jobs/summary.jobs.ep"},
-            {"label": "Run after model approval", "command": "ep run jobs/summary.jobs.ep --model <model-name> --output jobs/summary-results.ep"},
-            {"label": "Ingest summary", "command": "premortem ingest summary --from jobs/summary-results.ep"},
-            {"label": "Generate HTML report", "command": "premortem analyze report"},
+        "report-context": [
+            {"label": "Export report context", "command": "premortem report context"},
+            {
+                "label": "Write the audience-specific report",
+                "command": "Give .premortem/output/report-context.json and the audience requirements to a report-writing agent.",
+            },
         ],
         "complete": [
+            {
+                "label": "Write the audience-specific report",
+                "command": "Give .premortem/output/report-context.json and the audience requirements to a report-writing agent.",
+            },
             {"label": "Inspect status", "command": "premortem status --human"},
-            {"label": "Regenerate HTML report", "command": "premortem analyze report"},
+            {"label": "Refresh report context after changes", "command": "premortem report context"},
+            {"label": "Optional quick HTML rendering", "command": "premortem analyze report"},
         ],
     }
     return by_phase.get(phase, [])

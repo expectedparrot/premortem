@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import typer
 
+from ..report_context import build_report_context
 from ..renderer import render_markdown
 from ..store import PremortemError
 from .common import HumanOption, ProjectDirOption, QuietOption, fail, finish, should_emit_json, store_for
@@ -11,6 +13,64 @@ from .common import HumanOption, ProjectDirOption, QuietOption, fail, finish, sh
 app = typer.Typer(help="Generate reports.")
 
 RATING_NUMERIC = {"low": 1, "medium": 2, "high": 3}
+
+
+@app.command("context")
+def generate_context(
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="Write the reporting bundle here. Defaults to .premortem/output/report-context.json.",
+    ),
+    project_dir: Path | None = ProjectDirOption,
+    human: bool = HumanOption,
+    quiet: bool = QuietOption,
+) -> None:
+    """Export structured evidence and instructions for a report-writing agent."""
+    command = "report context"
+    json_flag = should_emit_json(human)
+    store = store_for(project_dir)
+    try:
+        context, warnings = build_report_context(store)
+        canonical_path = store.root / "output" / "report-context.json"
+        out_path = output or canonical_path
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(context, indent=2) + "\n")
+        if out_path != canonical_path:
+            canonical_path.parent.mkdir(parents=True, exist_ok=True)
+            canonical_path.write_text(json.dumps(context, indent=2) + "\n")
+    except PremortemError as err:
+        fail(command, err, json_flag)
+
+    data = {
+        "object_type": context["object_type"],
+        "output_path": str(out_path),
+        "canonical_output_path": str(canonical_path),
+        "counts": {
+            "personas": len(context["evidence"]["personas"]),
+            "reasons": len(context["evidence"]["reasons"]),
+            "nodes": len(context["causal_graph"]["nodes"]),
+            "edges": len(context["causal_graph"]["edges"]),
+            "mitigations": len(context["assessment"]["mitigations"]),
+            "research_items": len((context["evidence"]["research_agenda"] or {}).get("rows", [])),
+        },
+        "reporting_brief": context["reporting_brief"],
+    }
+    if json_flag:
+        finish(command, data, True, quiet, warnings=warnings)
+        return
+    if not quiet:
+        from ..renderer import render_kv_panel
+
+        render_kv_panel(
+            "Report context",
+            [
+                ("Output", str(out_path)),
+                ("Risks ranked", str(len(context["assessment"]["risk_ranking"]))),
+                ("Causal paths", str(len(context["causal_graph"]["paths"]))),
+            ],
+        )
 
 
 @app.command("generate")

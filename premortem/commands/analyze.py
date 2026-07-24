@@ -573,7 +573,7 @@ def analyze_summary(
 
     data = {"entity_type": "executive_summary", "text": summary_text, "output_path": str(out_path)}
     if json_flag:
-        finish(command, data, True, quiet, next_steps=["premortem analyze report"])
+        finish(command, data, True, quiet, next_steps=["premortem report context"])
         return
     if not quiet:
         typer.echo(f"Executive summary saved to {out_path}")

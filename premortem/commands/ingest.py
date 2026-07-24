@@ -209,7 +209,7 @@ def ingest_research_agenda_cmd(
         fail(command, err, json_flag)
     payload = {"rows": len(data["rows"]), "output_path": str(output), "source_results": str(from_file)}
     if json_flag:
-        finish(command, payload, True, quiet)
+        finish(command, payload, True, quiet, next_steps=["premortem report context"])
         return
     if not quiet:
         render_kv_panel("Research agenda ingested", [("Rows", str(len(data["rows"]))), ("Output", str(output))])
@@ -235,7 +235,7 @@ def ingest_summary_cmd(
         fail(command, err, json_flag)
     payload = {"output_path": str(output), "source_results": str(from_file), "text": data["text"]}
     if json_flag:
-        finish(command, payload, True, quiet, next_steps=["premortem analyze report"])
+        finish(command, payload, True, quiet, next_steps=["premortem report context"])
         return
     if not quiet:
         render_kv_panel("Executive summary ingested", [("Output", str(output))])

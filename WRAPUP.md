@@ -11,8 +11,8 @@ is to make the result usable.
 
 - Treat the wrap-up as its own phase. The work is not finished when the report
   file is written; it is finished when the user knows what to do with it.
-- Write the chat-side summary yourself. Do not just point the user at
-  `report.html` and leave.
+- Write the chat-side summary yourself. Do not just point the user at an
+  artifact and leave.
 - Lead with the recommendation. Bury caveats below, not above.
 - Label the recommendation as a model output, not a verdict. The user owns the
   decision.
@@ -34,8 +34,8 @@ Keep the chat-side wrap-up tight. Aim for the following sections, in order:
 3. **What would have to change for the recommendation to flip.** This is what
    the research agenda is for. Surface the highest-leverage tests, not all of
    them.
-4. **Where the canonical artifacts live.** The report file path, and a one-line
-   note on what is in it that is not in the chat summary.
+4. **Where the canonical artifacts live.** Name the report-context JSON bundle
+   and any downstream report produced from it.
 5. **Optional follow-up offer.** Only if there is a concrete next step the user
    is likely to want (for example, schedule a check-in once a research
    question has data).
@@ -72,8 +72,8 @@ Treat it as the user's homework list:
 ## When The Report Matters Vs. When Chat Is Enough
 
 - For lightweight analyses (small personal decision, small team initiative),
-  the chat summary plus the executive summary is usually enough. Mention the
-  report once and move on.
+  the chat summary may be enough. Preserve the report-context bundle and avoid
+  commissioning a longer report unless it has a real audience.
 - For analyses that will be shared with stakeholders who were not in the
   conversation (a board, a partner, a manager), point at the report as the
   canonical artifact and suggest the user review it before sharing.
@@ -83,8 +83,8 @@ Treat it as the user's homework list:
 
 ## What To Avoid
 
-- Do not restate the entire executive summary in chat. The user already saw
-  the artifacts roll by.
+- Do not restate the entire downstream report in chat. The user already has
+  the canonical context and any report produced from it.
 - Do not hedge a clear recommendation into mush. If the failure paths
   converge, say they converge.
 - Do not invent confidence the analysis does not support. If a stakeholder

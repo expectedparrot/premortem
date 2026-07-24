@@ -468,6 +468,6 @@ def main():
     }}
     OUTPUT_PATH.write_text(json.dumps(envelope, indent=2) + "\\n")
     print(f"Wrote executive summary to {{OUTPUT_PATH}}")
-    print("Next: premortem analyze report")
+    print("Next: premortem report context")
 '''
     return _header("summary", meta, model_name, output_path, max_tokens) + textwrap.dedent(body) + '\n\nif __name__ == "__main__":\n    main()\n'

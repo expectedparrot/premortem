@@ -162,10 +162,11 @@ Fallback: if mitigations are too broad, rewrite them as concrete actions with ow
 premortem produces:
 
 - `.premortem/` project state with failure statement, personas, reasons, causal graph, scores, mitigations, research agenda, and report artifacts.
-- Portable, model-free EDSL `Jobs` packages for persona/reason/mitigation/research/summary phases.
+- Portable, model-free EDSL `Jobs` packages for persona/reason/mitigation/research phases.
 - EDSL `Results` packages run explicitly with `ep run` and ingested into project state.
 - Workflow/status output with current phase and next steps.
-- Final reports summarizing failure modes, causal structure, mitigations, and research priorities.
+- A canonical JSON reporting bundle for a downstream writing agent.
+- Optional deterministic Markdown and HTML renderings.
 
 ## Workflow
 <!-- id: premortem/workflow -->
@@ -181,7 +182,8 @@ Canonical sequence:
 7. `premortem score ...` — score important nodes.
 8. `premortem mitigate ...` or `premortem job generate mitigations` — define or package mitigation elicitation.
 9. `premortem job generate research-agenda` — package research-agenda elicitation.
-10. `premortem report ...` — render final outputs.
+10. `premortem report context` — export evidence, derivations, provenance, and a writing brief.
+11. Give the context bundle and audience requirements to a report-writing agent.
 
 Use `premortem status` and `premortem workflow` whenever resuming or after generated job ingestion.
 
@@ -211,10 +213,12 @@ premortem score set --node n001 --likelihood high --impact high
 premortem job generate mitigations --good-example "Before launch, the owner runs a five-account migration pilot." --output jobs/mitigations.jobs.ep
 ep run jobs/mitigations.jobs.ep --model <model-name> --output jobs/mitigations-results.ep
 premortem ingest mitigations --from jobs/mitigations-results.ep
-premortem report generate
+premortem report context
 ```
 
-Output: stakeholder-specific failure reasons, causal graph, scored risks, mitigations, and report.
+Output: stakeholder-specific failure reasons, causal graph, scored risks,
+mitigations, research material, and a canonical context bundle for a writing
+agent.
 
 ### Resuming after generated jobs
 <!-- id: premortem/example-resume-ingest -->
@@ -245,10 +249,11 @@ For full options, run `premortem <subcommand> --help`.
 | `premortem graph ...` | Build and inspect causal graphs. |
 | `premortem score ...` | Score causal graph nodes. |
 | `premortem mitigate ...` | Manage mitigations. |
-| `premortem analyze report` | Generate the standalone HTML report. |
+| `premortem report context` | Export the canonical JSON bundle for a report-writing agent. |
+| `premortem analyze report` | Optionally generate a standalone HTML rendering. |
 | `premortem job generate ...` | Build portable, model-free EDSL Jobs `.ep` packages. |
 | `premortem ingest ...` | Ingest EDSL Results `.ep` packages. |
-| `premortem report ...` | Generate final reports. |
+| `premortem report ...` | Export report context or generate convenience Markdown. |
 | `premortem docs` | Read built-in guidance. |
 
 ## Common pitfalls

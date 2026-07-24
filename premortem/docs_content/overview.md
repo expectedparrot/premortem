@@ -15,7 +15,7 @@ Recommended phases:
 4. Build a simple causal graph with about 8 nodes and 10 edges.
 5. Generate mitigations that target graph nodes.
 6. Generate a research agenda for unresolved empirical questions.
-7. Generate an executive summary and reports.
+7. Export structured report context and give it to a writing agent.
 
 The CLI owns `.premortem/` state. Generated EDSL jobs should write result files
 under `.premortem/output/`; use `premortem ingest ...` to mutate store state.

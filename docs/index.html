@@ -355,32 +355,36 @@
 
   <section id="reporting">
     <h2><span class="chapter-number">09</span> Reporting</h2>
-    <p>The final report should lead with the recommendation, then show the failure definition, stakeholder lenses, causal pathways, prioritized mitigations, and highest-leverage research. Preserve provenance so readers can distinguish user input, generated material, analyst synthesis, and evidence.</p>
-    <p><code>job generate summary</code> packages a single synthesis interview. <code>--output</code> names the Jobs artifact; the project’s personas, reasons, graph, and failure statement become its scenario.</p>
+    <p>Premortem prepares the analysis; a downstream writing agent writes the audience-specific report. The canonical handoff is a structured JSON bundle containing source evidence, causal paths, risk rankings, mitigation coverage, research material, provenance, and explicit writing instructions.</p>
+    <p><code>report context</code> writes that bundle. With no <code>--output</code>, it uses <code>.premortem/output/report-context.json</code>. Pass a different path when another agent or reporting system expects the artifact elsewhere.</p>
     <div class="block-label">Command</div>
-    <pre><code>premortem job generate summary --output jobs/summary.jobs.ep</code></pre>
-    <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"executive_summary","output_path":"jobs/summary.jobs.ep","expected_results_path":"jobs/summary-results.ep","question_names":["executive_summary"],"agent_count":1,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
-    <p><code>analyze report</code> renders the standalone HTML report without making a model call. <code>--output</code> sets the file name inside <code>.premortem/output/</code>.</p>
-    <div class="block-label">Command</div>
-    <pre><code>premortem analyze report --output report.html</code></pre>
+    <pre><code>premortem report context</code></pre>
     <div class="block-label">Output</div>
     <pre><code>{
   "schema_version": "1.0",
   "ok": true,
-  "command": ["analyze", "report"],
+  "command": ["report", "context"],
   "data": {
-    "format": "html",
-    "output_path": ".premortem/output/report.html",
-    "persona_count": 5,
-    "reason_count": 10,
-    "graph_node_count": 8,
-    "graph_edge_count": 10
+    "object_type": "premortem_report_context",
+    "output_path": ".premortem/output/report-context.json",
+    "counts": {
+      "personas": 5,
+      "reasons": 10,
+      "nodes": 8,
+      "edges": 10,
+      "mitigations": 12,
+      "research_items": 5
+    },
+    "reporting_brief": {
+      "purpose": "Write a decision-ready report from this structured pre-mortem record.",
+      "required_sections": ["decision and recommendation", "principal causal pathways", "mitigations and owners", "research required before commitment", "limitations"]
+    }
   },
   "warnings": [],
   "next_actions": []
 }</code></pre>
-    <p>The handoff should name the canonical report, make ownership explicit, and state what evidence must be gathered before the next go/no-go decision.</p>
+    <p>Give the resulting JSON file to a writing agent together with the intended audience, tone, format, and decision context. An ingested executive summary can appear in the bundle as optional source material, but it is not required and should not dictate the final prose.</p>
+    <p><code>premortem analyze report</code> remains available when a quick deterministic HTML rendering is useful. It is a convenience output, not the canonical reporting workflow.</p>
   </section>
 
   <section id="quickstart">
@@ -392,8 +396,8 @@
       <li>Build, run, ingest, and review failure reasons.</li>
       <li>Synthesize nodes and edges manually; then score important nodes.</li>
       <li>Build, run, and ingest mitigations.</li>
-      <li>Build, run, and ingest the research agenda and summary.</li>
-      <li>Render the report and hand off the decision.</li>
+      <li>Build, run, and ingest the research agenda.</li>
+      <li>Export report context and give it to a writing agent with audience requirements.</li>
     </ol>
     <p><strong>Use the CLI as the source of truth.</strong> Project state lives in <code>.premortem/</code>. Do not edit its JSON files directly; use commands so validation and workflow state remain consistent.</p>
   </section>
@@ -534,6 +538,9 @@ initiative and relevant context, then draft the failure statement for approval.<
     }
     if (command.includes(" analyze report ")) {
       return `HTML report written to ${data.output_path}`;
+    }
+    if (command.endsWith("report context")) {
+      return `Report context exported\nPath: ${data.output_path}\nPersonas: ${data.counts.personas}\nReasons: ${data.counts.reasons}\nNodes: ${data.counts.nodes}\nMitigations: ${data.counts.mitigations}\n\nGive this JSON bundle and the audience requirements to a report-writing agent.`;
     }
     return null;
   };

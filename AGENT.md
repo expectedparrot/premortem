@@ -150,16 +150,19 @@ weak.
 The research agenda should identify assumptions that are important, uncertain,
 and testable before launch.
 
-### 8. Generate Summary And Reports
+### 8. Export Context And Commission The Report
 
-Finish with a concise executive summary and final report artifacts.
+Run `premortem report context` to create the canonical structured reporting
+bundle. Give it to a writing agent with the audience, format, tone, and
+decision context. Premortem's direct Markdown and HTML renderers are optional
+conveniences, not the primary reporting endpoint.
 
 ### 9. Wrap Up
 
 Run `premortem agent-end` for the wrap-up guide before handing the analysis
 back to the user. The hand-off is its own phase: lead with the recommendation,
 name the highest-leverage research questions as homework, and point at the
-canonical report file. Do not just say "done".
+canonical context bundle and downstream report. Do not just say "done".
 
 ## What Good Looks Like
 

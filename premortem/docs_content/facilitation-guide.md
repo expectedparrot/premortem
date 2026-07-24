@@ -185,26 +185,25 @@ ep run jobs/research-agenda.jobs.ep --model <model-name> --output jobs/research-
 premortem ingest research-agenda --from jobs/research-agenda-results.ep
 ```
 
-### 7. Generate The Executive Summary
+### 7. Export Report Context
+
+Export the canonical evidence bundle for a downstream writing agent:
 
 ```bash
-premortem job generate summary --output jobs/summary.jobs.ep
-ep run jobs/summary.jobs.ep --model <model-name> --output jobs/summary-results.ep
-premortem ingest summary --from jobs/summary-results.ep
+premortem report context
 ```
 
-### 8. Generate Reports
+Give `.premortem/output/report-context.json` to the writing agent together with
+the audience, format, tone, and decision context. The bundle includes the raw
+evidence, graph, derived rankings and paths, coverage gaps, provenance, and a
+writing brief. An executive-summary job is optional source material, not a
+prerequisite.
 
-Generate the interactive HTML report:
-
-```bash
-premortem analyze report
-```
-
-Generate a Markdown report from store-backed entities:
+Direct Markdown and HTML generation remain available as convenience renderers:
 
 ```bash
 premortem report generate --output writeup/report.md
+premortem analyze report --output report.html
 ```
 
 Check artifacts:
