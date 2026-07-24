@@ -7,6 +7,7 @@ import typer
 from ..models import Edge, Node
 from ..renderer import render_kv_panel, table
 from ..store import PremortemError, now_utc
+from ..validation import graph_has_cycle
 from .common import HumanOption, ProjectDirOption, QuietOption, fail, finish, should_emit_json, store_for
 
 app = typer.Typer(help="Manage the causal graph.")
@@ -93,9 +94,26 @@ def add_edge(
     store = store_for(project_dir)
     try:
         store.require_project()
-        store.get_node(source)
-        store.get_node(target)
         with store.locked():
+            store.get_node(source)
+            store.get_node(target)
+            if source == target:
+                raise PremortemError("VALIDATION_FAILED", "A causal edge cannot connect a node to itself.")
+            existing_edges = store.list_edges()
+            if any(edge.source == source and edge.target == target for edge in existing_edges):
+                raise PremortemError(
+                    "ALREADY_EXISTS",
+                    "A causal edge already connects these nodes.",
+                    context=f"{source} -> {target}",
+                )
+            node_ids = {node.id for node in store.list_nodes()}
+            pairs = [(edge.source, edge.target) for edge in existing_edges]
+            if graph_has_cycle(node_ids, [*pairs, (source, target)]):
+                raise PremortemError(
+                    "VALIDATION_FAILED",
+                    "This edge would create a directed cycle.",
+                    context=f"{source} -> {target}",
+                )
             edge_id = store.next_id("e", [e.id for e in store.list_edges()])
             edge = Edge(
                 id=edge_id,
@@ -214,7 +232,8 @@ def remove_node(
         store.require_project()
         if not confirm:
             raise PremortemError("VALIDATION_FAILED", "Deletion requires --confirm.", hint="Re-run with `--confirm`.")
-        store.delete_node(node_id)
+        with store.locked():
+            store.delete_node(node_id)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
@@ -239,7 +258,8 @@ def remove_edge(
         store.require_project()
         if not confirm:
             raise PremortemError("VALIDATION_FAILED", "Deletion requires --confirm.", hint="Re-run with `--confirm`.")
-        store.delete_edge(edge_id)
+        with store.locked():
+            store.delete_edge(edge_id)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:

@@ -1,5 +1,5 @@
 from .graph import Edge, Node
-from .meta import Phase, ProjectMeta
+from .meta import ProjectMeta
 from .mitigation import Mitigation
 from .persona import Persona
 from .reason import Reason, ReasonKind
@@ -10,7 +10,6 @@ __all__ = [
     "Mitigation",
     "Node",
     "Persona",
-    "Phase",
     "ProjectMeta",
     "Rating",
     "Reason",

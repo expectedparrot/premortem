@@ -4,6 +4,7 @@ from pathlib import Path
 
 import typer
 
+from .. import docs as docs_lib
 from .. import workflow as workflow_lib
 from ..renderer import render_markdown
 from ..store import PremortemError
@@ -47,5 +48,4 @@ def agent_end(
 
 
 def _packaged_wrapup_guide() -> str:
-    guide_path = Path(__file__).resolve().parents[2] / "WRAPUP.md"
-    return guide_path.read_text(encoding="utf-8") if guide_path.exists() else ""
+    return docs_lib.read_topic("wrapup")

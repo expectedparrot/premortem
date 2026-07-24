@@ -9,14 +9,14 @@ from .store import PremortemError
 def _imports() -> tuple[Any, ...]:
     try:
         from edsl import Agent, AgentList, Jobs, Scenario, ScenarioList
-        from edsl.questions import QuestionFreeText, QuestionList
+        from edsl.questions import QuestionDict, QuestionFreeText, QuestionList
     except ImportError as exc:
         raise PremortemError(
             "DEPENDENCY_ERROR",
             "EDSL is required to create or ingest .ep objects.",
             hint="Install it with `python -m pip install edsl`.",
         ) from exc
-    return Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionFreeText, QuestionList
+    return Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionDict, QuestionFreeText, QuestionList
 
 
 def expected_results_path(output: Path) -> Path:
@@ -36,7 +36,7 @@ def save_jobs(jobs: Any, output: Path) -> Any:
 
 
 def personas_jobs(meta: Any, context: str, requirements: str) -> Any:
-    Agent, AgentList, Jobs, Scenario, ScenarioList, _, QuestionList = _imports()
+    Agent, AgentList, Jobs, Scenario, ScenarioList, _, _, QuestionList = _imports()
     question = QuestionList(
         question_name="personas",
         question_text=(
@@ -60,22 +60,24 @@ def personas_jobs(meta: Any, context: str, requirements: str) -> Any:
 
 
 def reasons_jobs(meta: Any, personas: list[Any], domain: str, good_example: str, bad_example: str) -> Any:
-    Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionFreeText, _ = _imports()
+    Agent, AgentList, Jobs, Scenario, ScenarioList, _, _, QuestionList = _imports()
     questions = [
-        QuestionFreeText(
+        QuestionList(
             question_name="episodic_reasons",
             question_text=(
                 "FACT: {{ failure_statement }}\n"
-                "From your position, describe 3-4 concrete event chains that led to this failure. "
+                "Return 3-4 concrete event chains that led to this failure, one complete chain per list item. "
                 "Use {{ domain }}. Bad: {{ bad_example }}. Good: {{ good_example }}."
             ),
+            max_list_items=4,
         ),
-        QuestionFreeText(
+        QuestionList(
             question_name="structural_reasons",
             question_text=(
-                "For {{ initiative }}, identify 3-4 deeper structural factors that made the failure likely. "
+                "For {{ initiative }}, return 3-4 deeper structural factors, one complete factor per list item. "
                 "Use concrete mechanisms from {{ domain }}, not generic management labels."
             ),
+            max_list_items=4,
         ),
     ]
     agents = AgentList([
@@ -102,7 +104,7 @@ def reasons_jobs(meta: Any, personas: list[Any], domain: str, good_example: str,
 
 
 def mitigations_jobs(meta: Any, personas: list[Any], nodes: list[Any], good_example: str, bad_example: str) -> Any:
-    Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionFreeText, _ = _imports()
+    Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionDict, _, _ = _imports()
     agents = AgentList([
         Agent(
             name=p.name,
@@ -110,13 +112,23 @@ def mitigations_jobs(meta: Any, personas: list[Any], nodes: list[Any], good_exam
         )
         for p in personas
     ])
-    question = QuestionFreeText(
+    question = QuestionDict(
         question_name="mitigations",
         question_text=(
             "Initiative: {{ initiative }}\nCausal graph:\n{{ node_list }}\n\n"
-            "Propose 3-5 preventive actions. Name who does what by when, the node IDs targeted, "
+            "Propose the single highest-leverage preventive action from your perspective. "
+            "Name who does what by when, the node IDs targeted, "
             "and why the action works. Bad: {{ bad_example }}. Good: {{ good_example }}."
         ),
+        answer_keys=["action", "owner", "timing", "node_ids", "mechanism"],
+        value_types=[str, str, str, list[str], str],
+        value_descriptions=[
+            "Concrete action",
+            "Accountable owner",
+            "Deadline or trigger",
+            "Target causal node IDs",
+            "How the action interrupts the causal path",
+        ],
     )
     scenario = Scenario({
         "premortem_phase": "mitigations",
@@ -130,7 +142,7 @@ def mitigations_jobs(meta: Any, personas: list[Any], nodes: list[Any], good_exam
 
 
 def research_jobs(meta: Any, personas: list[Any], nodes: list[Any], reasons: list[Any]) -> Any:
-    Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionFreeText, _ = _imports()
+    Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionDict, _, _ = _imports()
     agents = AgentList([
         Agent(
             name=p.name,
@@ -138,14 +150,31 @@ def research_jobs(meta: Any, personas: list[Any], nodes: list[Any], reasons: lis
         )
         for p in personas
     ])
-    question = QuestionFreeText(
+    question = QuestionDict(
         question_name="research_agenda",
         question_text=(
             "Initiative: {{ initiative }}\nCausal graph:\n{{ node_list }}\n"
             "Failure evidence:\n{{ reason_list }}\n\n"
-            "Identify 2-4 important, uncertain, resolvable assumptions. For each state what is assumed, "
-            "why it is uncertain, how and whom to study, and what finding would change the decision."
+            "Identify the single most important, uncertain, resolvable assumption from your perspective. "
+            "State why it is uncertain, how and whom to study, and what finding would change the decision."
         ),
+        answer_keys=[
+            "assumption",
+            "uncertainty",
+            "method",
+            "population",
+            "decision_threshold",
+            "node_ids",
+        ],
+        value_types=[str, str, str, str, str, list[str]],
+        value_descriptions=[
+            "Belief embedded in the pre-mortem",
+            "What is not currently known",
+            "Specific research design",
+            "Population or data source",
+            "Finding that would change the decision",
+            "Causal node IDs tested",
+        ],
     )
     scenario = Scenario({
         "premortem_phase": "research_agenda",
@@ -158,7 +187,7 @@ def research_jobs(meta: Any, personas: list[Any], nodes: list[Any], reasons: lis
 
 
 def summary_jobs(meta: Any, personas: list[Any], nodes: list[Any], edges: list[Any], reasons: list[Any]) -> Any:
-    Agent, AgentList, Jobs, Scenario, ScenarioList, QuestionFreeText, _ = _imports()
+    Agent, AgentList, Jobs, Scenario, ScenarioList, _, QuestionFreeText, _ = _imports()
     question = QuestionFreeText(
         question_name="executive_summary",
         question_text=(

@@ -23,11 +23,26 @@ def test_success_envelope_contract(monkeypatch) -> None:
 
     assert payload["schema_version"] == "1.0"
     assert payload["ok"] is True
-    assert payload["command"] == ["docs", "list"]
+    assert payload["command"] == ["legacy", "command", "label"]
     assert payload["data"] == {"items": []}
     assert payload["warnings"] == ["example warning"]
     assert payload["next_actions"][0]["command"] == ["premortem", "status"]
+    assert payload["next_actions"][0]["kind"] == "command"
+    assert payload["next_actions"][0]["mutates_state"] is False
     assert "error" not in payload
+
+
+def test_model_run_action_requires_network_and_approval() -> None:
+    payload = make_json_envelope(
+        "workflow next",
+        {},
+        next_steps=["ep run jobs/reasons.jobs.ep --output jobs/reasons-results.ep"],
+    )
+
+    action = payload["next_actions"][0]
+    assert action["requires_network"] is True
+    assert action["mutates_state"] is True
+    assert action["requires_user_approval"] is True
 
 
 def test_error_envelope_contract(monkeypatch) -> None:
@@ -39,7 +54,7 @@ def test_error_envelope_contract(monkeypatch) -> None:
 
     assert payload["schema_version"] == "1.0"
     assert payload["ok"] is False
-    assert payload["command"] == ["docs", "show", "missing"]
+    assert payload["command"] == ["legacy", "command", "label"]
     assert payload["error"] == {
         "code": "ID_NOT_FOUND",
         "message": "Missing.",
@@ -94,3 +109,13 @@ def test_workflow_next_surfaces_executable_actions(monkeypatch, tmp_path) -> Non
     assert payload["data"]["phase"] == "intake"
     assert payload["next_actions"]
     assert all(action["command"][0] in {"premortem", "ep"} for action in payload["next_actions"])
+
+
+def test_agent_end_includes_packaged_wrapup_guide(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(sys, "argv", ["premortem", "agent-end", "--project-dir", str(tmp_path)])
+    result = runner.invoke(app, ["agent-end", "--project-dir", str(tmp_path)])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert "Required handoff" in payload["data"]["wrapup_guide"]
+    assert "report-context.json" in payload["data"]["wrapup_guide"]

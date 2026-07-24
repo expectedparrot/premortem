@@ -42,7 +42,7 @@ def show_doc(
     json_flag = should_emit_json(human)
     try:
         text = docs_lib.read_topic(topic)
-    except KeyError as exc:
+    except KeyError:
         fail(
             command,
             PremortemError("ID_NOT_FOUND", "Documentation topic not found.", context=topic, hint="Run `premortem docs list`."),

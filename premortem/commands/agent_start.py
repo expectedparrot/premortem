@@ -30,7 +30,7 @@ def agent_start(
     executable = [
         step["command"]
         for step in steps
-        if step.get("command", "").startswith(("premortem ", "ep "))
+        if step.get("kind") == "command"
     ]
     data = {
         "role": "Facilitate the premortem; do not expect the user to know the method.",
@@ -65,6 +65,10 @@ def agent_start(
         "",
         "## Recommended next steps",
         "",
-        *[f"- **{step['label']}** — `{step['command']}`" for step in steps],
+        *[
+            f"- **{step['label']}** — "
+            + (f"`{step['command']}`" if step["kind"] == "command" else step["instruction"])
+            for step in steps
+        ],
     ]
     render_markdown("\n".join(lines))

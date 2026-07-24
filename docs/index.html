@@ -311,12 +311,11 @@
 
   <section id="score">
     <h2><span class="chapter-number">06</span> Scoring risks</h2>
-    <p>Score important graph nodes to direct attention, not to manufacture false precision. Severity indicates consequence; controllability indicates leverage; uncertainty identifies where research has value; evidence records how much confidence the team should place in the claim.</p>
+    <p>Score important graph nodes to direct attention, not to manufacture false precision. Likelihood describes how plausible the node is; impact describes how strongly it contributes to definitive failure. Use notes to preserve the evidence and reasoning behind both judgments.</p>
     <table><thead><tr><th>Dimension</th><th>Question</th></tr></thead><tbody>
-      <tr><td>Severity</td><td>If this node occurs, how much does it contribute to definitive failure?</td></tr>
-      <tr><td>Controllability</td><td>Can the team materially change it before commitment or launch?</td></tr>
-      <tr><td>Uncertainty</td><td>How unsure are we that the mechanism or condition is real?</td></tr>
-      <tr><td>Evidence</td><td>What observations, records, or precedents support the assessment?</td></tr>
+      <tr><td>Likelihood</td><td>How plausible is this node under the planned initiative?</td></tr>
+      <tr><td>Impact</td><td>If this node occurs, how much does it contribute to definitive failure?</td></tr>
+      <tr><td>Notes</td><td>What observations, records, assumptions, or precedents support the ratings?</td></tr>
     </tbody></table>
     <p><code>score set</code> upserts one node score. <code>--node</code> identifies the graph node; <code>--likelihood</code> and <code>--impact</code> accept <code>low</code>, <code>medium</code>, or <code>high</code>; optional <code>--notes</code> records the basis.</p>
     <div class="block-label">Command</div>
@@ -356,6 +355,7 @@
   <section id="reporting">
     <h2><span class="chapter-number">09</span> Reporting</h2>
     <p>Premortem prepares the analysis; a downstream writing agent writes the audience-specific report. The canonical handoff is a structured JSON bundle containing source evidence, causal paths, risk rankings, mitigation coverage, research material, provenance, and explicit writing instructions.</p>
+    <p>Before exporting, run <code>premortem workflow validate</code>. It checks cross-entity references, duplicate edges, self-loops, and causal cycles. Errors should be repaired; warnings identify coverage gaps such as unscored or unmitigated nodes.</p>
     <p><code>report context</code> writes that bundle. With no <code>--output</code>, it uses <code>.premortem/output/report-context.json</code>. Pass a different path when another agent or reporting system expects the artifact elsewhere.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem report context</code></pre>
@@ -384,7 +384,7 @@
   "next_actions": []
 }</code></pre>
     <p>Give the resulting JSON file to a writing agent together with the intended audience, tone, format, and decision context. An ingested executive summary can appear in the bundle as optional source material, but it is not required and should not dictate the final prose.</p>
-    <p><code>premortem analyze report</code> remains available when a quick deterministic HTML rendering is useful. It is a convenience output, not the canonical reporting workflow.</p>
+    <p><code>premortem report html</code> remains available when a quick deterministic HTML rendering is useful. It is a convenience output, not the canonical reporting workflow.</p>
   </section>
 
   <section id="quickstart">
@@ -536,7 +536,7 @@ initiative and relevant context, then draft the failure statement for approval.<
     if (command.includes(" score set ")) {
       return `Score set\nNode: ${data.node_id}\nLikelihood: ${data.likelihood}\nImpact: ${data.impact}`;
     }
-    if (command.includes(" analyze report ")) {
+    if (command.endsWith("report html")) {
       return `HTML report written to ${data.output_path}`;
     }
     if (command.endsWith("report context")) {

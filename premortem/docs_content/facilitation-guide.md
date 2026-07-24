@@ -152,7 +152,24 @@ Target:
 Pause here. The graph should be readable in under 30 seconds and should show
 where multiple causes converge.
 
-### 5. Generate And Ingest Mitigations
+### 5. Score Decision-Relevant Nodes
+
+Score the graph before proposing interventions. Focus on nodes that materially
+influence the decision, and record the basis for each judgment.
+
+```bash
+premortem graph list --human
+premortem score set \
+  --node n001 \
+  --likelihood high \
+  --impact high \
+  --notes "<evidence and reasoning for the ratings>"
+```
+
+Do not confuse a high-impact terminal outcome with an actionable root cause.
+The report context preserves both the ratings and their notes.
+
+### 6. Generate And Ingest Mitigations
 
 Mitigations should name node IDs and specify who does what by when.
 
@@ -174,7 +191,7 @@ premortem mitigate list --human
 Review any mitigations with no node targets and either map them to graph nodes
 or treat them as weak/unusable.
 
-### 6. Generate The Research Agenda
+### 7. Generate The Research Agenda
 
 The research agenda identifies assumptions that are important, uncertain, and
 testable before launch.
@@ -185,7 +202,20 @@ ep run jobs/research-agenda.jobs.ep --model <model-name> --output jobs/research-
 premortem ingest research-agenda --from jobs/research-agenda-results.ep
 ```
 
-### 7. Export Report Context
+The generated items are structured records containing the assumption,
+uncertainty, method, population, decision threshold, and relevant node IDs.
+Review them as decision tests, not a generic list of topics to investigate.
+
+### 8. Validate And Export Report Context
+
+Check the project before handing it to another agent:
+
+```bash
+premortem workflow validate
+```
+
+Resolve any errors. Warnings identify coverage gaps—such as unscored or
+unmitigated nodes—that may be intentional but should be acknowledged.
 
 Export the canonical evidence bundle for a downstream writing agent:
 
@@ -203,7 +233,7 @@ Direct Markdown and HTML generation remain available as convenience renderers:
 
 ```bash
 premortem report generate --output writeup/report.md
-premortem analyze report --output report.html
+premortem report html --output report.html
 ```
 
 Check artifacts:

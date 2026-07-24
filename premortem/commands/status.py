@@ -6,6 +6,7 @@ import typer
 
 from ..renderer import render_kv_panel
 from ..store import PremortemError
+from ..workflow import infer_phase
 from .common import HumanOption, ProjectDirOption, QuietOption, fail, finish, should_emit_json, store_for
 
 app = typer.Typer(help="Show project status.")
@@ -29,6 +30,7 @@ def status_command(
         edges = store.list_edges()
         scores = store.list_scores()
         mitigations = store.list_mitigations()
+        phase = infer_phase(store)
     except PremortemError as err:
         fail(command, err, json_flag)
     episodic = [r for r in reasons if r.kind == "episodic"]
@@ -36,7 +38,7 @@ def status_command(
     data = {
         "initiative": meta.initiative,
         "failure_statement": meta.failure_statement,
-        "phase": meta.phase,
+        "phase": phase,
         "personas": len(personas),
         "reasons_episodic": len(episodic),
         "reasons_structural": len(structural),
@@ -53,7 +55,7 @@ def status_command(
             f"Pre-mortem: {meta.initiative}",
             [
                 ("Failure", meta.failure_statement[:100]),
-                ("Phase", meta.phase),
+                ("Phase", phase),
                 ("Personas", str(len(personas))),
                 ("Reasons (episodic)", str(len(episodic))),
                 ("Reasons (structural)", str(len(structural))),

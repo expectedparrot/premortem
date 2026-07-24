@@ -22,6 +22,7 @@ TOPICS: list[DocTopic] = [
     DocTopic("mitigations", "Mitigations", "How to elicit concrete node-targeted mitigations."),
     DocTopic("research-agenda", "Research Agenda", "How to identify empirical questions before launch."),
     DocTopic("reporting", "Reporting", "Expected report contents and transparency notes."),
+    DocTopic("wrapup", "Wrap-Up", "How an agent should hand the completed analysis back to the user."),
 ]
 
 

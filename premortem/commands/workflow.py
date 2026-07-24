@@ -8,9 +8,38 @@ from .. import docs as docs_lib
 from .. import workflow as workflow_lib
 from ..renderer import render_markdown, table
 from ..store import PremortemError
+from ..validation import validation_data
 from .common import HumanOption, ProjectDirOption, QuietOption, fail, finish, should_emit_json, store_for
 
 app = typer.Typer(help="Show workflow checklists, current phase, and next steps.")
+
+
+@app.command("validate")
+def validate_command(
+    project_dir: Path | None = ProjectDirOption,
+    human: bool = HumanOption,
+    quiet: bool = QuietOption,
+) -> None:
+    """Validate project references and causal-graph integrity."""
+    command = "workflow validate"
+    json_flag = should_emit_json(human)
+    store = store_for(project_dir)
+    try:
+        data = validation_data(store)
+    except PremortemError as err:
+        fail(command, err, json_flag)
+    if json_flag:
+        finish(command, data, True, quiet)
+        return
+    if not quiet:
+        lines = ["# Project validation", "", f"Valid: `{data['valid']}`", ""]
+        for heading, key in (("Errors", "errors"), ("Warnings", "warnings")):
+            lines.extend([f"## {heading}", ""])
+            lines.extend(f"- **{item['code']}** — {item['message']}" for item in data[key])
+            if not data[key]:
+                lines.append("- None")
+            lines.append("")
+        render_markdown("\n".join(lines))
 
 
 def _checklist_data(phase: str) -> dict:
@@ -118,7 +147,7 @@ def next_command(
         executable = [
             step["command"]
             for step in data.get("recommended_next_steps", [])
-            if step.get("command", "").startswith(("premortem ", "ep "))
+            if step.get("kind") == "command"
         ]
         finish(command, data, True, quiet, next_steps=executable)
         return
@@ -126,7 +155,7 @@ def next_command(
         return
     tbl = table("Step", "Command")
     for step in data["recommended_next_steps"]:
-        tbl.add_row(step["label"], step["command"])
+        tbl.add_row(step["label"], step.get("command") or step.get("instruction", ""))
     from ..renderer import console, render_kv_panel
 
     panel_items = [("Phase", data["phase"])]

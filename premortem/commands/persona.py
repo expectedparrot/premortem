@@ -134,7 +134,8 @@ def edit_persona(
         if notes is not None:
             updates["notes"] = notes
         persona = Persona.model_validate(updates)
-        store.save_persona(persona)
+        with store.locked():
+            store.save_persona(persona)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
@@ -178,7 +179,8 @@ def rename_persona(
             updates["role"] = new_role
             updates["perspective"] = new_perspective if new_perspective else None
             persona = Persona.model_validate(updates)
-            store.save_persona(persona)
+            with store.locked():
+                store.save_persona(persona)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
@@ -219,7 +221,8 @@ def delete_persona(
         store.require_project()
         if not confirm:
             raise PremortemError("VALIDATION_FAILED", "Deletion requires --confirm.", hint="Re-run with `--confirm`.")
-        store.delete_persona(persona_id)
+        with store.locked():
+            store.delete_persona(persona_id)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:

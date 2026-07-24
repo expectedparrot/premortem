@@ -138,7 +138,8 @@ def edit_reason(
         if notes is not None:
             updates["notes"] = notes
         reason = Reason.model_validate(updates)
-        store.save_reason(reason)
+        with store.locked():
+            store.save_reason(reason)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
@@ -163,7 +164,8 @@ def delete_reason(
         store.require_project()
         if not confirm:
             raise PremortemError("VALIDATION_FAILED", "Deletion requires --confirm.", hint="Re-run with `--confirm`.")
-        store.delete_reason(reason_id)
+        with store.locked():
+            store.delete_reason(reason_id)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:

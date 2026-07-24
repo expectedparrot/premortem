@@ -4,8 +4,6 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Literal
-
 from .models import Mitigation, Persona, Reason, Score
 from .store import PremortemError, ProjectStore, now_utc
 
@@ -45,25 +43,37 @@ def _load_ep_results(path: Path, entity_type: str) -> dict:
         ).to_dicts(remove_prefix=True)
         rows = [{
             "persona": item.get("agent_name", ""),
-            "episodic_reasons": [item.get("episodic_reasons", "")],
-            "structural_reasons": [item.get("structural_reasons", "")],
+            "episodic_reasons": (
+                item.get("episodic_reasons", [])
+                if isinstance(item.get("episodic_reasons"), list)
+                else [item.get("episodic_reasons", "")]
+            ),
+            "structural_reasons": (
+                item.get("structural_reasons", [])
+                if isinstance(item.get("structural_reasons"), list)
+                else [item.get("structural_reasons", "")]
+            ),
         } for item in raw]
     elif entity_type == "mitigations":
         if "mitigations" not in question_names:
             raise PremortemError("VALIDATION_FAILED", "Results do not contain the mitigations question.")
         raw = results.select("agent.agent_name", "answer.mitigations").to_dicts(remove_prefix=True)
-        rows = [{
-            "persona_name": item.get("agent_name", ""),
-            "text": item.get("mitigations", ""),
-        } for item in raw]
+        rows = []
+        for item in raw:
+            answer = item.get("mitigations", {})
+            if not isinstance(answer, dict):
+                answer = {"action": str(answer)}
+            rows.append({"persona_name": item.get("agent_name", ""), **answer})
     elif entity_type == "research_agenda":
         if "research_agenda" not in question_names:
             raise PremortemError("VALIDATION_FAILED", "Results do not contain the research agenda question.")
         raw = results.select("agent.agent_name", "answer.research_agenda").to_dicts(remove_prefix=True)
-        rows = [{
-            "persona_name": item.get("agent_name", ""),
-            "text": item.get("research_agenda", ""),
-        } for item in raw]
+        rows = []
+        for item in raw:
+            answer = item.get("research_agenda", {})
+            if not isinstance(answer, dict):
+                answer = {"text": str(answer)}
+            rows.append({"persona_name": item.get("agent_name", ""), **answer})
     elif entity_type == "executive_summary":
         if "executive_summary" not in question_names:
             raise PremortemError("VALIDATION_FAILED", "Results do not contain the executive summary question.")
@@ -212,18 +222,19 @@ def ingest_scores(
 
     created: list[Score] = []
     all_node_ids = set(likelihood_by_node.keys()) | set(impact_by_node.keys())
-    for node_id in sorted(all_node_ids):
-        likelihood = _aggregate_rating(likelihood_by_node.get(node_id, []), strategy)
-        impact = _aggregate_rating(impact_by_node.get(node_id, []), strategy)
-        score = Score(
-            node_id=node_id,
-            likelihood=likelihood,
-            impact=impact,
-            created_at=now_utc(),
-            notes=f"Aggregated from {len(likelihood_by_node.get(node_id, []))} agents ({strategy})",
-        )
-        store.save_score(score)
-        created.append(score)
+    with store.locked():
+        for node_id in sorted(all_node_ids):
+            likelihood = _aggregate_rating(likelihood_by_node.get(node_id, []), strategy)
+            impact = _aggregate_rating(impact_by_node.get(node_id, []), strategy)
+            score = Score(
+                node_id=node_id,
+                likelihood=likelihood,
+                impact=impact,
+                created_at=now_utc(),
+                notes=f"Aggregated from {len(likelihood_by_node.get(node_id, []))} agents ({strategy})",
+            )
+            store.save_score(score)
+            created.append(score)
     return created
 
 
@@ -266,7 +277,9 @@ def ingest_mitigations(store: ProjectStore, rows: list[dict]) -> list[Mitigation
                 if isinstance(text, str) and text.strip():
                     records.append((text.strip(), [node_id], None))
 
-        text_value = row.get("text")
+        text_value = row.get("action")
+        if not isinstance(text_value, str):
+            text_value = row.get("text")
         if not isinstance(text_value, str):
             text_value = row.get("mitigations")
         if not isinstance(text_value, str):
@@ -279,7 +292,14 @@ def ingest_mitigations(store: ProjectStore, rows: list[dict]) -> list[Mitigation
             explicit_node_ids = _node_ids_from_value(row.get("nodes"), node_ids)
 
         persona = row.get("persona_name") or row.get("persona_id")
-        notes = f"Generated from {persona}" if isinstance(persona, str) and persona.strip() else None
+        note_parts = []
+        if isinstance(persona, str) and persona.strip():
+            note_parts.append(f"Generated from {persona}")
+        for label, key in (("Owner", "owner"), ("Timing", "timing"), ("Mechanism", "mechanism")):
+            value = row.get(key)
+            if isinstance(value, str) and value.strip():
+                note_parts.append(f"{label}: {value.strip()}")
+        notes = "; ".join(note_parts) or None
         for text in _split_mitigation_text(text_value):
             target_node_ids = explicit_node_ids or _node_ids_from_value(text, node_ids)
             records.append((text, target_node_ids, notes))

@@ -25,6 +25,6 @@ format, tone, and decision context. The writing agent should:
 An ingested executive summary is optional source material. It is not required
 to build the context bundle and should not constrain the writing agent.
 
-`premortem analyze report` and `premortem report generate` remain available as
+`premortem report html` and `premortem report generate` remain available as
 quick deterministic renderers, but they are convenience outputs rather than
 the canonical reporting workflow.

@@ -5,6 +5,7 @@ from typing import Any
 
 from .store import PremortemError
 from .store import ProjectStore
+from .validation import validation_data
 
 
 CHECKLISTS: dict[str, list[str]] = {
@@ -31,6 +32,11 @@ CHECKLISTS: dict[str, list[str]] = {
         "Add about 10 directed edges with concise mechanism labels.",
         "Review graph readability and ask the user before locking it.",
     ],
+    "scoring": [
+        "Review the causal graph before scoring.",
+        "Score the nodes that materially influence the decision.",
+        "Explain the basis for likelihood and impact ratings in notes.",
+    ],
     "mitigations": [
         "Build a model-free mitigations.jobs.ep package.",
         "Require mitigations to mention target node IDs.",
@@ -47,6 +53,11 @@ CHECKLISTS: dict[str, list[str]] = {
         "Give the bundle to a writing agent with the audience and desired format.",
         "Treat direct Markdown or HTML rendering as optional convenience output.",
     ],
+    "repair": [
+        "Run premortem workflow validate.",
+        "Repair dangling references, duplicate edges, self-loops, or causal cycles.",
+        "Rerun validation before continuing the analysis.",
+    ],
 }
 
 
@@ -56,9 +67,11 @@ PHASE_DOCS = {
     "personas": "personas",
     "reasons": "failure-reasons",
     "causal-graph": "causal-graph",
+    "scoring": "causal-graph",
     "mitigations": "mitigations",
     "research-agenda": "research-agenda",
     "report-context": "reporting",
+    "repair": "overview",
 }
 
 
@@ -86,14 +99,19 @@ def project_counts(store: ProjectStore) -> dict[str, int]:
 
 def infer_phase(store: ProjectStore) -> str:
     store.require_project()
+    validation = validation_data(store)
+    if validation["errors"]:
+        return "repair"
     counts = project_counts(store)
     output_dir = store.root / "output"
     if counts["personas"] == 0:
         return "personas"
-    if counts["reasons_episodic"] == 0 and counts["reasons_structural"] == 0:
+    if counts["reasons_episodic"] == 0 or counts["reasons_structural"] == 0:
         return "reasons"
-    if counts["graph_nodes"] == 0:
+    if counts["graph_nodes"] < 2 or counts["graph_edges"] == 0:
         return "causal-graph"
+    if counts["scores"] == 0:
+        return "scoring"
     if counts["mitigations"] == 0:
         return "mitigations"
     if not (output_dir / "results_research_agenda.json").exists():
@@ -214,6 +232,13 @@ def next_steps(phase: str) -> list[dict[str, str]]:
             {"label": "Add nodes", "command": "premortem graph add-node --label \"...\" --reason r001"},
             {"label": "Add edges", "command": "premortem graph add-edge --from n001 --to n004 --label \"...\""},
         ],
+        "scoring": [
+            {"label": "Review graph", "command": "premortem graph list --human"},
+            {
+                "label": "Score a decision-relevant node",
+                "command": "premortem score set --node n001 --likelihood high --impact high --notes \"...\"",
+            },
+        ],
         "mitigations": [
             {"label": "Build mitigations Jobs", "command": "premortem job generate mitigations --good-example \"...\" --output jobs/mitigations.jobs.ep"},
             {"label": "Inspect mitigations Jobs", "command": "ep inspect jobs/mitigations.jobs.ep"},
@@ -242,10 +267,20 @@ def next_steps(phase: str) -> list[dict[str, str]]:
             },
             {"label": "Inspect status", "command": "premortem status --human"},
             {"label": "Refresh report context after changes", "command": "premortem report context"},
-            {"label": "Optional quick HTML rendering", "command": "premortem analyze report"},
+            {"label": "Optional quick HTML rendering", "command": "premortem report html"},
+        ],
+        "repair": [
+            {"label": "Inspect integrity errors", "command": "premortem workflow validate"},
         ],
     }
-    return by_phase.get(phase, [])
+    normalized: list[dict[str, str]] = []
+    for step in by_phase.get(phase, []):
+        value = step["command"]
+        if value.startswith(("premortem ", "ep ")):
+            normalized.append({"kind": "command", "label": step["label"], "command": value})
+        else:
+            normalized.append({"kind": "instruction", "label": step["label"], "instruction": value})
+    return normalized
 
 
 def missing_project_next(project_dir: Path) -> dict[str, Any]:
@@ -275,6 +310,7 @@ def phase_state(store: ProjectStore) -> dict[str, Any]:
             "phase": phase,
             "project_exists": True,
             "counts": project_counts(store),
+            "validation": validation_data(store),
             "checklist": CHECKLISTS.get(phase, []),
             "recommended_next_steps": next_steps(phase),
         }

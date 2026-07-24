@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import json
-import re
+import os
+import shlex
 import shutil
-import sys
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,7 @@ from .models import (
     Reason,
     Score,
 )
+from .protocol import ErrorBody, ErrorDetails, ErrorEnvelope, SuccessEnvelope, command_action
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -46,59 +48,24 @@ def default_project_dir() -> Path:
     return Path("./.premortem")
 
 
-def command_argv() -> list[str]:
-    """Return the actual CLI arguments for machine-readable provenance."""
-    return sys.argv[1:]
-
-
-def _next_action(command: str) -> dict[str, Any]:
-    import shlex
-
-    argv = shlex.split(command)
-    runs_model = len(argv) >= 2 and argv[0] == "ep" and argv[1] == "run"
-    return {
-        "label": f"Run `{command}`",
-        "command": argv,
-        "mutates_state": runs_model or any(
-            token in {"init", "add", "edit", "rename", "delete", "build", "ingest", "generate", "analyze"}
-            for token in argv
-        ),
-        "requires_network": runs_model,
-        "requires_user_approval": runs_model,
-    }
-
-
 def make_json_envelope(command: str, data: Any, warnings: list[str] | None = None, next_steps: list[str] | None = None) -> dict[str, Any]:
-    del command
-    return {
-        "schema_version": "1.0",
-        "ok": True,
-        "command": command_argv(),
-        "data": data,
-        "warnings": warnings or [],
-        "next_actions": [_next_action(step) for step in (next_steps or [])],
-    }
+    return SuccessEnvelope(
+        command=shlex.split(command),
+        data=data,
+        warnings=warnings or [],
+        next_actions=[command_action(step) for step in (next_steps or [])],
+    ).model_dump(mode="json")
 
 
 def error_envelope(command: str, err: PremortemError) -> dict[str, Any]:
-    del command
-    details: dict[str, Any] = {}
-    if err.context is not None:
-        details["context"] = err.context
-    if err.hint is not None:
-        details["hint"] = err.hint
-    return {
-        "schema_version": "1.0",
-        "ok": False,
-        "command": command_argv(),
-        "error": {
-            "code": err.code,
-            "message": err.message,
-            "details": details,
-        },
-        "warnings": [],
-        "next_actions": [],
-    }
+    return ErrorEnvelope(
+        command=shlex.split(command),
+        error=ErrorBody(
+            code=err.code,
+            message=err.message,
+            details=ErrorDetails(context=err.context, hint=err.hint),
+        ),
+    ).model_dump(mode="json", exclude_none=True)
 
 
 class ProjectStore:
@@ -159,8 +126,27 @@ class ProjectStore:
             raise PremortemError("VALIDATION_FAILED", "Invalid JSON.", context=f"{path}: {exc}") from exc
 
     def write_model(self, path: Path, model: BaseModel) -> None:
+        self.write_json(path, model.model_dump(mode="json"))
+
+    def write_json(self, path: Path, data: Any) -> None:
+        serialized = json.dumps(data, indent=2) + "\n"
+        self.write_text(path, serialized)
+
+    def write_text(self, path: Path, text: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(model.model_dump(mode="json"), indent=2) + "\n")
+        fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(text)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, path)
+        except BaseException:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+            raise
 
     def read_meta(self) -> ProjectMeta:
         self.require_project()
@@ -193,6 +179,14 @@ class ProjectStore:
         path = self.persona_path(persona_id)
         if not path.exists():
             raise PremortemError("ID_NOT_FOUND", "Persona not found.", context=persona_id)
+        references = [reason.id for reason in self.list_reasons() if reason.persona_id == persona_id]
+        if references:
+            raise PremortemError(
+                "CONFLICT",
+                "Persona is still referenced by failure reasons.",
+                context=f"{persona_id}: {', '.join(references)}",
+                hint="Delete or reassign the referenced reasons first.",
+            )
         path.unlink()
 
     # ── reasons ──────────────────────────────────────────────────
@@ -213,6 +207,14 @@ class ProjectStore:
         path = self.reason_path(reason_id)
         if not path.exists():
             raise PremortemError("ID_NOT_FOUND", "Reason not found.", context=reason_id)
+        references = [node.id for node in self.list_nodes() if reason_id in node.reason_ids]
+        if references:
+            raise PremortemError(
+                "CONFLICT",
+                "Reason is still cited by causal-graph nodes.",
+                context=f"{reason_id}: {', '.join(references)}",
+                hint="Remove the reason citation from those nodes first.",
+            )
         path.unlink()
 
     # ── graph: nodes ─────────────────────────────────────────────
@@ -238,6 +240,12 @@ class ProjectStore:
         for edge in self.list_edges():
             if edge.source == node_id or edge.target == node_id:
                 self.delete_edge(edge.id)
+        self.score_path(node_id).unlink(missing_ok=True)
+        for mitigation in self.list_mitigations():
+            if node_id not in mitigation.node_ids:
+                continue
+            mitigation.node_ids = [item for item in mitigation.node_ids if item != node_id]
+            self.save_mitigation(mitigation)
 
     # ── graph: edges ─────────────────────────────────────────────
 

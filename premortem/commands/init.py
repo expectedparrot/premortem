@@ -37,7 +37,6 @@ def init_command(
             failure_statement=failure,
             created_at=timestamp,
             updated_at=timestamp,
-            phase="personas",
             notes=notes,
         )
         store.init_project(meta, force=force)

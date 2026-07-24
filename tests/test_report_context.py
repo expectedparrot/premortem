@@ -40,6 +40,15 @@ def populated_store(tmp_path) -> ProjectStore:
             created_at=NOW,
         )
     )
+    store.save_reason(
+        Reason(
+            id="r002",
+            persona_id="p001",
+            kind="structural",
+            text="The brand architecture rewards category extension without testing category permission.",
+            created_at=NOW,
+        )
+    )
     store.save_node(
         Node(id="n001", label="Brand suppresses trial", reason_ids=["r001"], created_at=NOW)
     )
@@ -121,3 +130,37 @@ def test_default_context_completes_workflow(monkeypatch, tmp_path) -> None:
     context_mtime = (store.root / "output" / "report-context.json").stat().st_mtime_ns
     os.utime(reason_path, ns=(context_mtime + 1, context_mtime + 1))
     assert workflow.infer_phase(store) == "report-context"
+
+
+def test_report_renderers_use_canonical_context(monkeypatch, tmp_path) -> None:
+    store = populated_store(tmp_path)
+    html_output = tmp_path / "report.html"
+    markdown_output = tmp_path / "report.md"
+
+    html_result = runner.invoke(
+        app,
+        [
+            "report",
+            "html",
+            "--project-dir",
+            str(store.root),
+            "--output",
+            str(html_output),
+        ],
+    )
+    markdown_result = runner.invoke(
+        app,
+        [
+            "report",
+            "generate",
+            "--project-dir",
+            str(store.root),
+            "--output",
+            str(markdown_output),
+        ],
+    )
+
+    assert html_result.exit_code == 0
+    assert markdown_result.exit_code == 0
+    assert "Colgate Kitchen" in html_output.read_text()
+    assert "# Pre-mortem: Colgate Kitchen" in markdown_output.read_text()

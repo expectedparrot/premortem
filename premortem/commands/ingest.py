@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import typer
@@ -38,6 +37,14 @@ def ingest_personas_cmd(
         if data["entity_type"] != "personas":
             raise PremortemError("VALIDATION_FAILED", f"Expected entity_type 'personas', got '{data['entity_type']}'.")
         if replace:
+            referenced = [reason.id for reason in store.list_reasons()]
+            if referenced:
+                raise PremortemError(
+                    "CONFLICT",
+                    "Cannot replace personas while failure reasons reference them.",
+                    context=", ".join(referenced),
+                    hint="Remove downstream reasons and graph state first, or ingest without --replace.",
+                )
             for p in store.list_personas():
                 store.delete_persona(p.id)
         created = ingest_personas(store, data["rows"])
@@ -77,6 +84,14 @@ def ingest_reasons_cmd(
         if data["entity_type"] != "reasons":
             raise PremortemError("VALIDATION_FAILED", f"Expected entity_type 'reasons', got '{data['entity_type']}'.")
         if replace:
+            referenced = [node.id for node in store.list_nodes() if node.reason_ids]
+            if referenced:
+                raise PremortemError(
+                    "CONFLICT",
+                    "Cannot replace reasons while causal-graph nodes cite them.",
+                    context=", ".join(referenced),
+                    hint="Remove or update the cited graph nodes first, or ingest without --replace.",
+                )
             for r in store.list_reasons():
                 store.delete_reason(r.id)
         created, warnings = ingest_reasons(store, data["rows"])
@@ -203,8 +218,7 @@ def ingest_research_agenda_cmd(
         for row in data["rows"]:
             row["persona_id"] = persona_ids.get(row.get("persona_name", ""))
         output = store.root / "output" / "results_research_agenda.json"
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(data, indent=2) + "\n")
+        store.write_json(output, data)
     except PremortemError as err:
         fail(command, err, json_flag)
     payload = {"rows": len(data["rows"]), "output_path": str(output), "source_results": str(from_file)}
@@ -229,8 +243,7 @@ def ingest_summary_cmd(
         store.require_project()
         data = load_results_file(from_file, "executive_summary")
         output = store.root / "output" / "results_exec_summary.json"
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(data, indent=2) + "\n")
+        store.write_json(output, data)
     except PremortemError as err:
         fail(command, err, json_flag)
     payload = {"output_path": str(output), "source_results": str(from_file), "text": data["text"]}

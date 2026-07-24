@@ -186,6 +186,9 @@ Canonical sequence:
 11. Give the context bundle and audience requirements to a report-writing agent.
 
 Use `premortem status` and `premortem workflow` whenever resuming or after generated job ingestion.
+Use `premortem workflow validate` after direct state edits or before exporting
+report context; it reports dangling references, duplicate edges, self-loops,
+and causal cycles without changing the project.
 
 ## Worked examples
 <!-- id: premortem/examples -->
@@ -244,13 +247,14 @@ For full options, run `premortem <subcommand> --help`.
 | `premortem init` | Initialize a pre-mortem project. |
 | `premortem project ...` | Manage project metadata. |
 | `premortem status` / `workflow` | Show phase, state, and next steps. |
+| `premortem workflow validate` | Check cross-entity and causal-graph integrity. |
 | `premortem persona ...` | Manage stakeholder personas. |
 | `premortem reason ...` | Manage failure reasons. |
 | `premortem graph ...` | Build and inspect causal graphs. |
 | `premortem score ...` | Score causal graph nodes. |
 | `premortem mitigate ...` | Manage mitigations. |
 | `premortem report context` | Export the canonical JSON bundle for a report-writing agent. |
-| `premortem analyze report` | Optionally generate a standalone HTML rendering. |
+| `premortem report html` | Optionally generate a standalone HTML rendering. |
 | `premortem job generate ...` | Build portable, model-free EDSL Jobs `.ep` packages. |
 | `premortem ingest ...` | Ingest EDSL Results `.ep` packages. |
 | `premortem report ...` | Export report context or generate convenience Markdown. |
@@ -280,4 +284,9 @@ For full options, run `premortem <subcommand> --help`.
 ## JSON output and error codes
 <!-- id: premortem/json -->
 
-premortem emits structured output for status, workflow, and project commands. Common recoverable failures include missing project state, absent failure statement, incomplete persona set, duplicate or unlinked reasons, graph validation issues, missing generated job results, and report prerequisites.
+Every command emits the same versioned JSON envelope by default. `next_actions`
+distinguishes executable commands from facilitator instructions and marks
+networked, mutating, or approval-sensitive actions. Common recoverable failures
+include missing project state, absent failure statement, incomplete persona set,
+duplicate or unlinked reasons, graph validation issues, missing generated job
+results, and report prerequisites.

@@ -37,7 +37,8 @@ def set_score(
             created_at=now_utc(),
             notes=notes,
         )
-        store.save_score(score)
+        with store.locked():
+            store.save_score(score)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:

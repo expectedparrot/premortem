@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
-
 import typer
 
 from ..models import Mitigation
@@ -157,7 +155,8 @@ def edit_mitigation(
         if notes is not None:
             updates["notes"] = notes
         mitigation = Mitigation.model_validate(updates)
-        store.save_mitigation(mitigation)
+        with store.locked():
+            store.save_mitigation(mitigation)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
@@ -182,7 +181,8 @@ def delete_mitigation(
         store.require_project()
         if not confirm:
             raise PremortemError("VALIDATION_FAILED", "Deletion requires --confirm.", hint="Re-run with `--confirm`.")
-        store.delete_mitigation(mitigation_id)
+        with store.locked():
+            store.delete_mitigation(mitigation_id)
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:

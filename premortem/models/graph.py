@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 
 class Node(BaseModel):
@@ -19,7 +19,7 @@ class Node(BaseModel):
 
     id: str
     label: str
-    reason_ids: list[str] = []
+    reason_ids: list[str] = Field(default_factory=list)
     created_at: datetime
     notes: str | None = None
 

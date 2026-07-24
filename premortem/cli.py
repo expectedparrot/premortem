@@ -7,7 +7,6 @@ import typer
 
 from .commands.agent_end import app as agent_end_app
 from .commands.agent_start import app as agent_start_app
-from .commands.analyze import app as analyze_app
 from .commands.docs import app as docs_app
 from .commands.graph import app as graph_app
 from .commands.ingest import app as ingest_app
@@ -37,7 +36,6 @@ app.add_typer(score_app, name="score")
 app.add_typer(mitigate_app, name="mitigate")
 app.add_typer(report_app, name="report")
 app.add_typer(ingest_app, name="ingest")
-app.add_typer(analyze_app, name="analyze")
 app.add_typer(job_app, name="job")
 app.add_typer(docs_app, name="docs")
 app.add_typer(workflow_app, name="workflow")
@@ -51,7 +49,7 @@ def main() -> None:
     except click.ClickException as exc:
         emit_json(
             error_envelope(
-                "cli",
+                " ".join(sys.argv[1:]) or "premortem",
                 PremortemError(
                     "CLI_USAGE",
                     exc.format_message(),
@@ -65,7 +63,7 @@ def main() -> None:
         if type(exc).__name__ in {"UsageError", "BadParameter", "MissingParameter", "NoSuchOption"}:
             emit_json(
                 error_envelope(
-                    "cli",
+                    " ".join(sys.argv[1:]) or "premortem",
                     PremortemError(
                         "CLI_USAGE",
                         str(exc),
@@ -77,7 +75,7 @@ def main() -> None:
             raise SystemExit(getattr(exc, "exit_code", 2)) from None
         emit_json(
             error_envelope(
-                "cli",
+                " ".join(sys.argv[1:]) or "premortem",
                 PremortemError(
                     "INTERNAL_ERROR",
                     "Unexpected internal error.",
