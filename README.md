@@ -191,26 +191,40 @@ Output: updated project state and next-step guidance after AI-assisted outputs a
 
 ## Starting a coding agent
 
-For a fresh Codex or Claude Code session, install the package and ask the agent
-to begin with the packaged workflow contract:
+Copy and paste this entire prompt into a fresh Codex or Claude Code session:
 
-```bash
-python -m pip install "premortem @ git+https://github.com/expectedparrot/premortem.git"
-premortem agent-start
+```text
+Install Premortem from GitHub in the current Python environment:
+
+python -m pip install "git+https://github.com/expectedparrot/premortem.git"
+
+You are facilitating a structured pre-mortem with me. Do not expect me to know
+the method, and do not edit .premortem JSON files directly.
+
+1. Run `premortem agent-start` and follow the returned facilitation rules.
+2. Run `premortem workflow next` to determine the current phase and obtain the
+   executable next actions.
+3. Before working on a phase, run `premortem workflow guide <phase>` and follow
+   its checklist and quality standards.
+4. If no project exists, ask me for the initiative and relevant context. Draft
+   the completed-fact failure statement yourself, without causes or hedging,
+   and stop for my approval before initializing the project.
+5. Stop for review after the personas and causal graph, and before paid model
+   runs or destructive changes.
+6. For AI-assisted phases, generate a model-free `.jobs.ep` package. Inspect it
+   with `ep inspect`, estimate its cost with `ep jobs cost`, ask me to approve
+   the model run, execute it with `ep run`, and ingest the resulting `.ep` file.
+7. After every ingest or material state change, run
+   `premortem workflow next` again and follow the newly surfaced actions.
+8. Continue through mitigations, the research agenda, and reporting. Before
+   handing off, run `premortem agent-end` and report the recommendation,
+   research homework, and canonical report path.
+
+Start now by installing the package and running `premortem agent-start`.
 ```
 
-`agent-start` reports the current phase, the facilitation rules, the full
-packaged guide, and executable `next_actions`. The agent should then use this
-stateful loop:
-
-```bash
-premortem workflow next
-premortem workflow guide <phase>
-```
-
-After every ingest or material state change, run `premortem workflow next`
-again. It infers progress from the project artifacts and surfaces the next
-commands. Run `premortem agent-end` before handing the work back.
+The commands are state-aware: `agent-start` supplies the packaged guide and
+current phase, while `workflow next` infers progress from stored artifacts.
 
 ## Quick command reference
 <!-- id: premortem/commands -->
