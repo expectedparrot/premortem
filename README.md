@@ -22,6 +22,8 @@ uv tool install --upgrade --force \
 
 Verify that both command-line tools are available:
 
+command -v premortem
+command -v ep
 premortem --help
 ep --help
 
