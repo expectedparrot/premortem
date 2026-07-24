@@ -10,37 +10,31 @@ premortem runs a Gary Klein-style pre-mortem workflow for decisions, launches, p
 ## Copy and paste into Codex or Claude Code
 
 ```text
-Install Premortem from GitHub in the current Python environment:
+Set up Premortem and facilitate a structured pre-mortem with me.
 
-python -m pip install "git+https://github.com/expectedparrot/premortem.git"
+Install the current Premortem and EDSL `main` branches from GitHub:
 
-You are facilitating a structured pre-mortem with me. Do not expect me to know
-the method, and do not edit .premortem JSON files directly.
+python -m pip install --upgrade --no-cache-dir \
+  "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
+  "premortem @ git+https://github.com/expectedparrot/premortem.git@main"
 
-1. Run `premortem agent-start` and follow the returned facilitation rules.
-2. Run `premortem workflow next` to determine the current phase and obtain the
-   executable next actions.
-3. Before working on a phase, run `premortem workflow guide <phase>` and follow
-   its checklist and quality standards.
-4. If no project exists, ask me for the initiative and relevant context. Draft
-   the completed-fact failure statement yourself, without causes or hedging,
-   and stop for my approval before initializing the project.
-5. Stop for review after the personas and causal graph, and before paid model
-   runs or destructive changes.
-6. For AI-assisted phases, generate a model-free `.jobs.ep` package. Inspect it
-   with `ep inspect`, estimate its cost with `ep jobs cost`, ask me to approve
-   the model run, execute it with `ep run`, and ingest the resulting `.ep` file.
-7. After every ingest or material state change, run
-   `premortem workflow next` again and follow the newly surfaced actions.
-8. Continue through mitigations, the research agenda, and reporting. Before
-   handing off, run `premortem agent-end` and report the recommendation,
-   research homework, and canonical report path.
+Verify that both command-line tools are available:
 
-Start now by installing the package and running `premortem agent-start`.
+premortem --help
+ep --help
+
+Run `ep auth status`. If authentication is missing, run `ep auth login` and
+follow its login flow; let the EDSL CLI create and manage the repository-local
+`.env`. Never display, copy, or commit API keys. Then run `ep profiles current`
+to inspect the redacted configuration and `ep check` to verify connectivity.
+
+Once setup succeeds, run `premortem agent-start`. Treat its JSON envelope as
+the source of truth and follow its `next_actions`. Continue using the commands
+it surfaces until the workflow is complete or my approval is required.
 ```
 
-The commands are state-aware: `agent-start` supplies the packaged guide and
-current phase, while `workflow next` infers progress from stored artifacts.
+`agent-start` supplies the method, approval checkpoints, current phase, and
+next commands; the pasted prompt only handles installation and authentication.
 
 The tutorial uses one [maintained fictional example](examples/colgate-kitchen/README.md):
 Colgate launching a heat-and-serve entrée line led by family-size lasagna.
