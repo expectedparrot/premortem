@@ -62,8 +62,9 @@ PHASE_DOCS = {
 
 
 INTAKE_CHECKLIST = [
-    "Ask what initiative, launch, policy, program, or decision should be analyzed.",
-    "Ask for context: stakeholders, timeline, scale, constraints, systems, budget, dependencies, or success criteria.",
+    "Begin by asking only what planned initiative should be analyzed.",
+    "From the answer, identify the one or two missing details that would most change the analysis.",
+    "Ask tailored follow-ups and suggest plausible assumptions for the user to confirm or correct; do not present a context checklist.",
     "Draft a concise initiative name, description, and completed-fact failure statement for user approval.",
     "After approval, run premortem init with the drafted values.",
 ]
@@ -168,7 +169,8 @@ def next_steps(phase: str) -> list[dict[str, str]]:
     by_phase: dict[str, list[dict[str, str]]] = {
         "intake": [
             {"label": "Read the facilitation guide", "command": "premortem docs show facilitation-guide"},
-            {"label": "Ask for initiative and context", "command": "Ask the user for the planned initiative and relevant context."},
+            {"label": "Ask the opening question", "command": "Ask only: What planned initiative should we analyze?"},
+            {"label": "Tailor follow-ups", "command": "Based on the answer, suggest assumptions and ask one or two questions about only the details that would most change the analysis."},
             {"label": "Draft failure statement", "command": "Draft a completed-fact failure statement and ask the user to approve it."},
             {"label": "Initialize after approval", "command": "premortem init --initiative \"...\" --failure \"...\" --description \"...\""},
         ],
@@ -230,11 +232,12 @@ def missing_project_next(project_dir: Path) -> dict[str, Any]:
         "checklist": INTAKE_CHECKLIST,
         "required_user_inputs": [
             "initiative to analyze",
-            "context such as stakeholders, timeline, constraints, scale, systems, budget, dependencies, or success criteria",
         ],
         "facilitator_instruction": (
-            "Do not ask the user to provide a polished failure statement. Ask for the initiative and context, "
-            "draft the completed-fact failure statement yourself, then ask the user to approve or edit it."
+            "Begin by asking only what planned initiative should be analyzed. Then ask one or two tailored "
+            "follow-ups, suggesting plausible assumptions for the user to confirm or correct. Do not present "
+            "a context checklist or ask for a polished failure statement. Draft the completed-fact failure "
+            "statement yourself, then ask the user to approve or edit it."
         ),
         "recommended_next_steps": next_steps("intake"),
     }

@@ -80,6 +80,8 @@ def test_agent_start_guides_a_fresh_agent(monkeypatch, tmp_path) -> None:
     assert payload["ok"] is True
     assert payload["data"]["state"]["phase"] == "intake"
     assert payload["data"]["agent_guide"]
+    assert payload["data"]["state"]["required_user_inputs"] == ["initiative to analyze"]
+    assert "Ask only: What planned initiative should we analyze?" in str(payload["data"]["state"])
     assert any(action["command"][:3] == ["premortem", "docs", "show"] for action in payload["next_actions"])
 
 

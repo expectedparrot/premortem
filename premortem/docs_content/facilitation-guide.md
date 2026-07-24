@@ -32,14 +32,25 @@ outside the current directory.
 Do not expect the user to provide a polished failure statement. The facilitator
 should help create it.
 
-Minimum intake:
+Start with one question:
 
-1. What initiative, launch, policy, program, or decision should be analyzed?
-2. What context matters: stakeholders, timeline, scale, constraints, systems,
-   budget, dependencies, or success criteria?
+> What planned initiative should we analyze?
 
-If the user gives only a high-level initiative, ask at most two concise
-clarifying questions. Then draft:
+Do not immediately ask for stakeholders, timeline, scale, constraints, systems,
+budget, dependencies, and success criteria as a single checklist. First listen
+to the initiative. Then identify the one or two missing details that would most
+change the analysis and ask tailored follow-ups.
+
+Suggest plausible answers as you go so the user can react instead of inventing
+everything from scratch. For example:
+
+> For this launch, the details most likely to matter are the target customer,
+> launch timing, and what would count as a visibly bad outcome. My initial
+> assumptions are [specific suggestions]. Which should I revise?
+
+Use facts the user has already supplied. Do not ask again for information that
+can be reasonably inferred, and do not turn intake into a form. After one or
+two short conversational rounds, draft:
 
 - A concise initiative name.
 - A description using the user's context.

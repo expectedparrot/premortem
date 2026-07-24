@@ -66,14 +66,16 @@ At each checkpoint, surface the artifact itself, not just a summary of it.
 
 ### 1. Intake
 
-Minimum intake:
+Begin by asking only:
 
-1. What initiative, launch, policy, program, or decision should be analyzed?
-2. What context matters: stakeholders, timeline, scale, constraints, systems,
-   budget, dependencies, or success criteria?
+> What planned initiative should we analyze?
 
-If the user gives only a high-level initiative, ask at most two concise
-clarifying questions. Then draft:
+Do not present a checklist asking for stakeholders, timeline, scale,
+constraints, systems, budget, dependencies, and success criteria all at once.
+Use the answer to identify the one or two details that would most change the
+analysis. Ask tailored follow-ups and suggest plausible answers or assumptions
+for the user to confirm or correct. After one or two conversational rounds,
+draft:
 
 - a concise initiative name
 - a description using the user's context
