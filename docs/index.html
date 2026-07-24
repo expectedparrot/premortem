@@ -94,7 +94,7 @@
   "ok": true,
   "command": ["status"],
   "data": {
-    "initiative": "Product launch",
+    "initiative": "Colgate Kitchen entrée launch",
     "phase": "personas",
     "personas": 0,
     "graph_nodes": 0,
@@ -130,7 +130,7 @@
       <p>Creates a portable EDSL <code>Jobs</code> object without selecting or calling a model.</p>
       <dl class="args"><dt>personas</dt><dd>The phase to package.</dd><dt>--context</dt><dd>The facilitator perspective used to design stakeholder personas.</dd><dt>--requirements</dt><dd>Comma-separated stakeholder roles that must be represented.</dd><dt>--output</dt><dd>Destination for the model-free <code>.jobs.ep</code> artifact.</dd></dl>
       <div class="block-label">Command</div>
-      <pre><code>premortem job generate personas --context "B2B SaaS launch facilitator" --requirements "customer admin,support,sales,engineering" --output jobs/personas.jobs.ep</code></pre>
+      <pre><code>premortem job generate personas --context "Consumer packaged-goods launch strategist" --requirements "brand director,grocery category buyer,food safety lead,co-manufacturer operator,time-pressed parent" --output jobs/personas.jobs.ep</code></pre>
       <div class="block-label">Output</div>
       <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"personas","output_path":"jobs/personas.jobs.ep","expected_results_path":"jobs/personas-results.ep","question_names":["personas"],"agent_count":1,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
     </div>
@@ -168,7 +168,7 @@
       <div class="block-label">Command</div>
       <pre><code>premortem ingest personas --from jobs/personas-results.ep</code></pre>
       <div class="block-label">Output</div>
-      <pre><code>{"schema_version":"1.0","ok":true,"data":{"created":5,"personas":[{"id":"p001","name":"Alex Kim","role":"IT Systems Administrator"}]},"warnings":[],"next_actions":[]}</code></pre>
+      <pre><code>{"schema_version":"1.0","ok":true,"data":{"created":5,"personas":[{"id":"p001","name":"Maya Chen","role":"Colgate brand director"}]},"warnings":[],"next_actions":[]}</code></pre>
     </div>
     <p><strong>Preserve both artifacts.</strong> The <code>*.jobs.ep</code> file records what was asked and of whom. The <code>*-results.ep</code> file records the returned answers and model provenance. Premortem state is updated only by the explicit ingest command.</p>
   </section>
@@ -182,19 +182,20 @@
       <tr><td>Leaves causes for the analysis.</td><td>Embeds a favored causal explanation.</td></tr>
       <tr><td>Avoids hedging.</td><td>Uses “might,” “could,” or “possibly.”</td></tr>
     </tbody></table>
-    <p><strong>Example.</strong> “It is six months after launch. Adoption remains below 10%, support costs have doubled, and three key customers have left.” The statement is vivid and measurable without claiming why it happened.</p>
+    <p>The <a href="https://github.com/expectedparrot/premortem/blob/main/examples/colgate-kitchen/README.md">maintained example</a> is fictional: Colgate launches “Colgate Kitchen,” a line of refrigerated heat-and-serve entrées led by family-size lasagna.</p>
+    <p><strong>Failure statement.</strong> “It is twelve months after the nationwide launch. Major grocery chains have removed Colgate Kitchen lasagna and the rest of the entrée line, retail sell-through missed plan by 70%, $45 million of inventory and launch spending has been written off, and favorability toward the core Colgate brand has fallen 12 points.” The statement is vivid and measurable without claiming why it happened.</p>
     <p><code>init</code> creates the project store. <code>--initiative</code> names the decision; <code>--failure</code> supplies the approved completed-fact outcome. Optional <code>--description</code> adds operating context and <code>--project-dir</code> overrides <code>.premortem/</code>.</p>
     <div class="block-label">Command</div>
-    <pre><code>premortem init --initiative "Product launch" \
-  --failure "It is six months after launch. Adoption remains below 10%, support costs have doubled, and three key customers have left."</code></pre>
+    <pre><code>premortem init --initiative "Colgate Kitchen entrée launch" \
+  --failure "It is twelve months after launch. Major grocery chains have removed the line, sell-through missed plan by 70%, $45 million has been written off, and core-brand favorability fell 12 points."</code></pre>
     <div class="block-label">Output</div>
     <pre><code>{
   "schema_version": "1.0",
   "ok": true,
-  "command": ["init", "--initiative", "Product launch", "--failure", "It is six months after launch..."],
+  "command": ["init", "--initiative", "Colgate Kitchen entrée launch", "--failure", "It is twelve months after launch..."],
   "data": {
     "id": "pm_2026_0723120000",
-    "initiative": "Product launch",
+    "initiative": "Colgate Kitchen entrée launch",
     "failure_statement": "It is six months after launch...",
     "phase": "personas"
   },
@@ -216,9 +217,9 @@
     <p>Personas are analytic lenses, not decorative biographies. Each one should reveal failure mechanisms that another role may miss.</p>
     <p><code>persona add</code> stores one manually authored lens. <code>--name</code> is its stable display name; <code>--role</code> states the institutional position; optional <code>--perspective</code> records incentives and information access.</p>
     <div class="block-label">Command</div>
-    <pre><code>premortem persona add --name customer_admin --role "Customer administrator"</code></pre>
+    <pre><code>premortem persona add --name grocery_buyer --role "Frozen-food category buyer"</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"p001","name":"customer_admin","role":"Customer administrator","perspective":null},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"p001","name":"grocery_buyer","role":"Frozen-food category buyer","perspective":null},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>persona list</code> takes no required arguments and returns every stored persona. Add <code>--human</code> for a Rich table.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem persona list</code></pre>
@@ -229,8 +230,8 @@
   "command": ["persona", "list"],
   "data": [{
     "id": "p001",
-    "name": "customer_admin",
-    "role": "Customer administrator",
+    "name": "grocery_buyer",
+    "role": "Frozen-food category buyer",
     "perspective": null
   }],
   "warnings": [],
@@ -243,15 +244,15 @@
     <h2><span class="chapter-number">04</span> Failure reasons</h2>
     <p>Ask each persona to explain how the failure unfolded. Collect both episodic event chains and structural conditions. Concrete mechanisms are more useful than abstract risk labels.</p>
     <table><thead><tr><th>Generic label</th><th>Operational mechanism</th></tr></thead><tbody>
-      <tr><td>Poor communication</td><td>Support learns of breaking workflow changes from customers after deployment.</td></tr>
-      <tr><td>Lack of alignment</td><td>Sales promises a migration path that engineering did not resource.</td></tr>
-      <tr><td>Low adoption</td><td>Administrators cannot map existing permissions during onboarding and abandon setup.</td></tr>
+      <tr><td>Brand mismatch</td><td>Shoppers recognize Colgate immediately but report that an oral-care name makes the lasagna seem unappetizing.</td></tr>
+      <tr><td>Retailer resistance</td><td>Category buyers give the line one introductory facing and delist it after eight weeks below the required unit velocity.</td></tr>
+      <tr><td>Operations problems</td><td>The co-manufacturer misses sauce-fill tolerances at national volume, increasing rework and cold-chain dwell time.</td></tr>
     </tbody></table>
     <p><code>job generate reasons</code> packages two questions—episodic chains and structural factors—for every stored persona. <code>--domain</code> supplies concrete systems and constraints; <code>--good-example</code> calibrates specificity; <code>--output</code> names the Jobs artifact.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem job generate reasons \
-  --domain "permission model, migration tooling, support capacity, launch timeline" \
-  --good-example "Administrators cannot map legacy custom roles during setup, so pilot accounts stall before inviting users." \
+  --domain "Colgate brand associations, refrigerated entrée buying, grocery shelf velocity, co-manufacturing, food safety, cold-chain logistics" \
+  --good-example "Shoppers notice the Colgate name but associate it with toothpaste, so fewer households try the lasagna and weekly unit velocity falls below retailer hurdle rates." \
   --output jobs/reasons.jobs.ep</code></pre>
     <div class="block-label">Output</div>
     <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"reasons","output_path":"jobs/reasons.jobs.ep","expected_results_path":"jobs/reasons-results.ep","question_names":["episodic_reasons","structural_reasons"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
@@ -269,19 +270,19 @@
     </dl>
     <p><code>graph add-node</code> stores one causal factor. <code>--label</code> states the mechanism; repeat <code>--reason</code> to attach the evidence records that support it.</p>
     <div class="block-label">Command</div>
-    <pre><code>premortem graph add-node --label "Permission migration blocks setup" --reason r001</code></pre>
+    <pre><code>premortem graph add-node --label "Colgate name makes entrées seem unappetizing" --reason r001</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"n001","label":"Permission migration blocks setup","reason_ids":["r001"]},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"n001","label":"Colgate name makes entrées seem unappetizing","reason_ids":["r001"]},"warnings":[],"next_actions":[]}</code></pre>
     <p>Run the same command for the downstream effect. Here <code>--label</code> names the effect and <code>--reason r002</code> links its supporting reason.</p>
     <div class="block-label">Command</div>
-    <pre><code>premortem graph add-node --label "Administrators abandon onboarding" --reason r002</code></pre>
+    <pre><code>premortem graph add-node --label "Household trial remains below plan" --reason r002</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"n002","label":"Administrators abandon onboarding","reason_ids":["r002"]},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"n002","label":"Household trial remains below plan","reason_ids":["r002"]},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>graph add-edge</code> records direction and mechanism. <code>--from</code> is the cause node; <code>--to</code> is the effect node; <code>--label</code> explains how the cause produces the effect.</p>
     <div class="block-label">Command</div>
-    <pre><code>premortem graph add-edge --from n001 --to n002 --label "failed setup attempts"</code></pre>
+    <pre><code>premortem graph add-edge --from n001 --to n002 --label "brand-category association suppresses first purchase"</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"e001","source":"n001","target":"n002","label":"failed setup attempts"},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"e001","source":"n001","target":"n002","label":"brand-category association suppresses first purchase"},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>graph list</code> takes no required arguments and returns the complete node and edge collections.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem graph list</code></pre>
@@ -292,11 +293,11 @@
   "command": ["graph", "list"],
   "data": {
     "nodes": [
-      {"id": "n001", "label": "Permission migration blocks setup", "reason_ids": ["r001"]},
-      {"id": "n002", "label": "Administrators abandon onboarding", "reason_ids": ["r002"]}
+      {"id": "n001", "label": "Colgate name makes entrées seem unappetizing", "reason_ids": ["r001"]},
+      {"id": "n002", "label": "Household trial remains below plan", "reason_ids": ["r002"]}
     ],
     "edges": [
-      {"id": "e001", "source": "n001", "target": "n002", "label": "failed setup attempts"}
+      {"id": "e001", "source": "n001", "target": "n002", "label": "brand-category association suppresses first purchase"}
     ]
   },
   "warnings": [],
@@ -324,11 +325,11 @@
   <section id="mitigations">
     <h2><span class="chapter-number">07</span> Mitigations</h2>
     <p>Every mitigation should name the graph node it targets and specify who does what by when. Separate prevention, early detection, and response; they intervene at different points in the pathway.</p>
-    <p><strong>Concrete form.</strong> “Before the pilot begins, the customer-success lead will test permission migration with five existing administrators and publish the observed completion and abandonment rates.”</p>
+    <p><strong>Concrete form.</strong> “Before national production authorization, the consumer-insights director will run a 600-person randomized concept test comparing identical lasagna under the Colgate name and a standalone food brand.”</p>
     <p><code>job generate mitigations</code> packages one interview per persona. <code>--good-example</code> demonstrates an owned, timed intervention; <code>--output</code> names the Jobs artifact. Optional <code>--bad-example</code> identifies language to reject.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem job generate mitigations \
-  --good-example "Before the pilot, customer success tests role migration with five administrators and records completion and abandonment rates." \
+  --good-example "Before national production authorization, consumer insights runs a 600-person branded-versus-blind concept test and stops the Colgate-branded launch if purchase intent is eight points lower." \
   --output jobs/mitigations.jobs.ep</code></pre>
     <div class="block-label">Output</div>
     <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"mitigations","output_path":"jobs/mitigations.jobs.ep","expected_results_path":"jobs/mitigations-results.ep","question_names":["mitigations"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
@@ -344,8 +345,8 @@
     <div class="block-label">Output</div>
     <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"research_agenda","output_path":"jobs/research-agenda.jobs.ep","expected_results_path":"jobs/research-agenda-results.ep","question_names":["research_agenda"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
     <table><thead><tr><th>Question</th><th>Decision relevance</th><th>Evidence</th></tr></thead><tbody>
-      <tr><td>Can current administrators complete permission migration unaided?</td><td>Determines whether self-serve onboarding is viable.</td><td>Observed completion rate and failure points in five moderated tests.</td></tr>
-      <tr><td>Does the proposed workflow increase support burden?</td><td>Determines staffing and rollout pace.</td><td>Tickets per pilot account compared with the current product.</td></tr>
+      <tr><td>How much does the Colgate name change purchase intent?</td><td>Determines whether the line can use the parent brand.</td><td>Randomized branded-versus-blind concept test with category buyers.</td></tr>
+      <tr><td>What velocity do grocery buyers require after launch?</td><td>Determines the trial volume needed to retain shelf space.</td><td>Interviews and historical reset data from target retail chains.</td></tr>
     </tbody></table>
   </section>
 

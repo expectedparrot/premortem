@@ -7,6 +7,9 @@
 
 premortem runs a Gary Klein-style pre-mortem workflow for decisions, launches, projects, and strategies: define the imagined failure, generate stakeholder personas, elicit failure reasons, build a causal graph, score nodes, create mitigations, form a research agenda, and render a report. The agent uses it as an active facilitator, stopping at approval checkpoints before escalating from imagined failure to mitigations and final recommendations.
 
+The tutorial uses one [maintained fictional example](examples/colgate-kitchen/README.md):
+Colgate launching a heat-and-serve entrée line led by family-size lasagna.
+
 ## Output contract
 
 Commands emit one JSON envelope by default:
