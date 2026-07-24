@@ -6,6 +6,7 @@ import click
 import typer
 
 from .commands.agent_end import app as agent_end_app
+from .commands.agent_start import app as agent_start_app
 from .commands.analyze import app as analyze_app
 from .commands.docs import app as docs_app
 from .commands.graph import app as graph_app
@@ -24,6 +25,7 @@ from .renderer import emit_json
 from .store import PremortemError, error_envelope
 
 app = typer.Typer(help="Gary Klein style pre-mortem analysis CLI.")
+app.add_typer(agent_start_app)
 app.add_typer(agent_end_app)
 app.add_typer(init_app)
 app.add_typer(project_app, name="project")

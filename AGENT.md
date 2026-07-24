@@ -2,6 +2,9 @@
 
 Use this guide when you are facilitating a pre-mortem for a user. Start here.
 Use `README.md` for command syntax, storage layout, and package mechanics.
+At the start of a session, run `premortem agent-start`. After every ingest or
+material state change, run `premortem workflow next`; before acting on a phase,
+run `premortem workflow guide <phase>`.
 
 ## Instructions To The Agent
 

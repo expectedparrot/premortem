@@ -69,3 +69,26 @@ def test_domain_failure_emits_one_error_envelope(monkeypatch) -> None:
     assert payload["ok"] is False
     assert payload["error"]["code"] == "ID_NOT_FOUND"
     assert payload["next_actions"] == []
+
+
+def test_agent_start_guides_a_fresh_agent(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(sys, "argv", ["premortem", "agent-start", "--project-dir", str(tmp_path)])
+    result = runner.invoke(app, ["agent-start", "--project-dir", str(tmp_path)])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["data"]["state"]["phase"] == "intake"
+    assert payload["data"]["agent_guide"]
+    assert any(action["command"][:3] == ["premortem", "docs", "show"] for action in payload["next_actions"])
+
+
+def test_workflow_next_surfaces_executable_actions(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(sys, "argv", ["premortem", "workflow", "next", "--project-dir", str(tmp_path)])
+    result = runner.invoke(app, ["workflow", "next", "--project-dir", str(tmp_path)])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["data"]["phase"] == "intake"
+    assert payload["next_actions"]
+    assert all(action["command"][0] in {"premortem", "ep"} for action in payload["next_actions"])

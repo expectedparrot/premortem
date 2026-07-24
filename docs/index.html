@@ -14,7 +14,7 @@
     nav .brand-lockup:hover{color:var(--ink);background:#f7faf8;text-decoration:none}nav .brand-lockup span{display:block;font-size:15px;font-weight:750;line-height:1.15}nav .brand-lockup small{display:block;margin-top:4px;color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
     nav .book-title{margin:0 8px 24px;font:600 20px/1.2 var(--font-serif)}nav>a:not(.brand-lockup){display:block;padding:6px 8px;color:#d5e9dc;text-decoration:none;border-radius:6px}nav>a:not(.brand-lockup):hover{color:#fff;background:#2d6244}
     nav .part{margin:19px 8px 5px;color:#a7d7b9;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}nav .small{margin:28px 8px 0;color:#b7cec0;font-size:12px}
-    main{margin-left:var(--sidebar)}article{display:flex;flex-direction:column;max-width:916px;margin:auto;padding:48px 48px 110px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.025)}header.hero{order:0;padding:62px 0 46px;border-bottom:3px solid var(--ep-green)}#orientation{order:1}#failure{order:2}#personas{order:3}#reasons{order:4}#graph{order:5}#score{order:6}#mitigations{order:7}#research{order:8}#reporting{order:9}#quickstart{order:10}#output-contract{order:11}#edsl-jobs{order:12}footer{order:13}
+    main{margin-left:var(--sidebar)}article{display:flex;flex-direction:column;max-width:916px;margin:auto;padding:48px 48px 110px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.025)}header.hero{order:0;padding:62px 0 46px;border-bottom:3px solid var(--ep-green)}#orientation{order:1}#failure{order:2}#personas{order:3}#reasons{order:4}#graph{order:5}#score{order:6}#mitigations{order:7}#research{order:8}#reporting{order:9}#quickstart{order:10}#agent-guidance{order:11}#output-contract{order:12}#edsl-jobs{order:13}footer{order:14}
     .eyebrow{color:var(--accent);font:800 12px/1 var(--font-sans);letter-spacing:.13em;text-transform:uppercase}h1,h2,h3,h4{font-family:var(--font-serif);font-weight:600;line-height:1.3}
     h1{max-width:760px;margin:14px 0 20px;font-size:clamp(42px,6vw,62px);letter-spacing:-.025em}h2{margin:80px 0 22px;padding:12px 0 8px;color:var(--ep-green);font-size:32px;letter-spacing:-.015em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}h3{margin:42px 0 14px;font-size:23px}h4{margin:28px 0 8px;color:var(--muted);font-size:18px}
     .dek{max-width:720px;color:var(--muted);font-size:21px;line-height:1.5}.metadata{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:28px;color:var(--muted);font:13px/1.4 var(--font-sans)}
@@ -47,6 +47,7 @@
   <a href="#reporting">9. Reporting</a>
   <div class="part">Reference</div>
   <a href="#quickstart">10. Command sequence</a>
+  <a href="#agent-guidance">Agent guidance</a>
   <a href="#output-contract">JSON output contract</a>
   <a href="#edsl-jobs">EDSL Jobs workflow</a>
   <div class="small">Self-contained guide for the Premortem CLI.</div>
@@ -397,6 +398,54 @@
     <p><strong>Use the CLI as the source of truth.</strong> Project state lives in <code>.premortem/</code>. Do not edit its JSON files directly; use commands so validation and workflow state remain consistent.</p>
   </section>
 
+  <section id="agent-guidance">
+    <h2>Agent guidance and handoff</h2>
+    <p>Premortem is designed to teach an agent the method as it works. The package includes phase-specific documentation, quality checklists, approval rules, current-state inference, and executable next actions. The agent should not memorize the full workflow or infer state from filenames.</p>
+    <h3>Start or resume</h3>
+    <p><code>agent-start</code> returns the facilitation contract, current phase, full agent guide, and executable <code>next_actions</code>. <code>--project-dir</code> is optional when state is not stored in the default <code>.premortem/</code> directory.</p>
+    <div class="block-label">Command</div>
+    <pre><code>premortem agent-start</code></pre>
+    <div class="block-label">Output</div>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"role":"Facilitate the premortem; do not expect the user to know the method.","rules":["Use the CLI as the source of truth; do not edit .premortem JSON directly.","Read the phase guide before acting.","Stop for approval at required checkpoints."],"state":{"phase":"intake","project_exists":false}},"next_actions":[{"command":["premortem","docs","show","facilitation-guide"]}]}</code></pre>
+    <h3>Ask the package what comes next</h3>
+    <p><code>workflow next</code> infers the phase from stored artifacts. It returns the phase checklist, recommended steps, and executable actions. Run it after initialization, ingestion, graph changes, or whenever resuming work.</p>
+    <div class="block-label">Command</div>
+    <pre><code>premortem workflow next</code></pre>
+    <div class="block-label">Output</div>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"phase":"personas","counts":{"personas":0},"checklist":["Build a model-free personas.jobs.ep package.","Review 4-6 personas for specificity and conflicting incentives."],"recommended_next_steps":[{"label":"Build personas Jobs","command":"premortem job generate personas --context \"...\" --requirements \"...\" --output jobs/personas.jobs.ep"}]},"next_actions":[{"command":["premortem","job","generate","personas","--context","...","--requirements","...","--output","jobs/personas.jobs.ep"]}]}</code></pre>
+    <h3>Load phase-specific technique</h3>
+    <p><code>workflow guide</code> combines the relevant packaged document with its quality checklist. The positional argument names the phase, such as <code>personas</code>, <code>reasons</code>, <code>causal-graph</code>, <code>mitigations</code>, or <code>research-agenda</code>.</p>
+    <div class="block-label">Command</div>
+    <pre><code>premortem workflow guide causal-graph</code></pre>
+    <div class="block-label">Output</div>
+    <pre><code>{"schema_version":"1.0","ok":true,"data":{"phase":"causal-graph","doc_topic":"causal-graph","markdown":"# Causal Graph\n...","checklist":["Read failure reasons and synthesize about 8 causal nodes.","Add about 10 directed edges with concise mechanism labels."]},"warnings":[],"next_actions":[]}</code></pre>
+    <h3>Copy this into a fresh Codex or Claude Code session</h3>
+    <p>The following bootstrap prompt gives a new coding agent enough information to install the package, discover its role, and continue by following state-aware guidance.</p>
+    <pre class="prompt-block"><code>Install Premortem from the repository:
+python -m pip install "git+https://github.com/expectedparrot/premortem.git"
+
+You are facilitating a structured pre-mortem with me. Do not expect me to know
+the method and do not edit .premortem JSON files directly.
+
+1. Run `premortem agent-start` and follow its facilitation rules.
+2. Run `premortem workflow next` to determine the current phase and surface the
+   executable next actions.
+3. Before each phase, run `premortem workflow guide &lt;phase&gt;` and apply its
+   checklist and quality standards.
+4. Draft the failure statement yourself from my context, then stop for approval.
+   Also stop after personas, after the causal graph, and before paid model runs.
+5. For AI-assisted phases, build a model-free `.jobs.ep` package, inspect it,
+   estimate its cost, ask me to approve the model run, execute it with `ep run`,
+   and ingest the resulting `.ep` file.
+6. After every ingest or material state change, run `premortem workflow next`
+   again. Continue until the report is complete.
+7. Before handing off, run `premortem agent-end` and lead with the recommendation,
+   research homework, and canonical report path.
+
+Start by running `premortem agent-start`. If no project exists, ask me for the
+initiative and relevant context, then draft the failure statement for approval.</code></pre>
+  </section>
+
   <footer>
     <strong>Expected Parrot · Premortem</strong>
     <p>Open-source tools for structured research with agents and human respondents. View the <a href="https://github.com/expectedparrot/premortem">source on GitHub</a>.</p>
@@ -410,6 +459,39 @@
   };
   const humanView = (command, payload) => {
     const data = payload.data || {};
+    if (command.endsWith("agent-start")) {
+      const state = data.state || {};
+      const steps = state.recommended_next_steps || [];
+      return [
+        "Premortem Agent Start",
+        "",
+        data.role || "",
+        "",
+        `Current phase: ${state.phase || "unknown"}`,
+        "",
+        "Recommended next steps",
+        ...steps.map((step) => `• ${step.label} — ${step.command}`)
+      ].join("\n");
+    }
+    if (command.endsWith("workflow next")) {
+      const steps = data.recommended_next_steps || [];
+      return [
+        "Workflow next",
+        `Phase: ${data.phase}`,
+        `Project: ${data.project_exists === false ? "not initialized" : "initialized"}`,
+        "",
+        ...steps.map((step) => `${step.label}\n  ${step.command}`)
+      ].join("\n");
+    }
+    if (command.includes(" workflow guide ")) {
+      return [
+        data.title || `Guide: ${data.phase || "phase"}`,
+        "",
+        ...(data.checklist || []).map((item) => `• ${item}`),
+        "",
+        "The full packaged phase guidance follows."
+      ].join("\n");
+    }
     if (command.includes(" job generate ")) {
       return [
         "EDSL Jobs package",

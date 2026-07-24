@@ -115,7 +115,12 @@ def next_command(
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
-        finish(command, data, True, quiet)
+        executable = [
+            step["command"]
+            for step in data.get("recommended_next_steps", [])
+            if step.get("command", "").startswith(("premortem ", "ep "))
+        ]
+        finish(command, data, True, quiet, next_steps=executable)
         return
     if quiet:
         return

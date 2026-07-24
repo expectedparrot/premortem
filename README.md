@@ -189,6 +189,29 @@ premortem graph list
 
 Output: updated project state and next-step guidance after AI-assisted outputs are ingested.
 
+## Starting a coding agent
+
+For a fresh Codex or Claude Code session, install the package and ask the agent
+to begin with the packaged workflow contract:
+
+```bash
+python -m pip install "premortem @ git+https://github.com/expectedparrot/premortem.git"
+premortem agent-start
+```
+
+`agent-start` reports the current phase, the facilitation rules, the full
+packaged guide, and executable `next_actions`. The agent should then use this
+stateful loop:
+
+```bash
+premortem workflow next
+premortem workflow guide <phase>
+```
+
+After every ingest or material state change, run `premortem workflow next`
+again. It infers progress from the project artifacts and surfaces the next
+commands. Run `premortem agent-end` before handing the work back.
+
 ## Quick command reference
 <!-- id: premortem/commands -->
 
@@ -196,6 +219,7 @@ For full options, run `premortem <subcommand> --help`.
 
 | Command | Purpose |
 |---|---|
+| `premortem agent-start` | Give an agent its contract, current phase, guide, and next actions. |
 | `premortem init` | Initialize a pre-mortem project. |
 | `premortem project ...` | Manage project metadata. |
 | `premortem status` / `workflow` | Show phase, state, and next steps. |
