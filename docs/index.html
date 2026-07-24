@@ -19,13 +19,13 @@
     h1{max-width:760px;margin:14px 0 20px;font-size:clamp(42px,6vw,62px);letter-spacing:-.025em}h2{margin:80px 0 22px;padding:12px 0 8px;color:var(--ep-green);font-size:32px;letter-spacing:-.015em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}h3{margin:42px 0 14px;font-size:23px}h4{margin:28px 0 8px;color:var(--muted);font-size:18px}
     .dek{max-width:720px;color:var(--muted);font-size:21px;line-height:1.5}.metadata{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:28px;color:var(--muted);font:13px/1.4 var(--font-sans)}
     p,ul,ol,dl,table,pre{max-width:var(--measure)}a{color:var(--ep-green);text-decoration:none}a:hover{color:var(--ep-green-light);text-decoration:underline}li::marker{color:var(--ep-green)}code{padding:.15em .35em;color:var(--ink);background:#f2f4f2;border-radius:4px;font-family:var(--font-mono);font-size:.88em}
-    pre{position:relative;overflow-x:auto;margin:18px 0 26px;padding:20px 54px 20px 22px;color:#d4d4d4;background:var(--code);border-radius:8px;font:13px/1.55 var(--font-mono)}pre code{padding:0;color:inherit;background:none}
+    pre{position:relative;overflow-x:hidden;margin:18px 0 26px;padding:20px 54px 20px 22px;color:#d4d4d4;background:var(--code);border-radius:8px;font:13px/1.55 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}pre code{padding:0;color:inherit;background:none;white-space:inherit}.command-code{border-left:4px solid var(--ep-green);background:#18231d}.syntax-program{color:#7ddc9e;font-weight:700}.syntax-option{color:#e8b86d}.syntax-string{color:#b9d8ff}
     .copy{position:absolute;top:10px;right:10px;padding:5px 8px;color:#d8ebe0;background:#34453b;border:0;border-radius:5px;font:11px var(--font-sans);cursor:pointer}.copy:hover{color:#fff;background:var(--ep-green)}
     table{width:100%;margin:20px 0 28px;border-collapse:collapse;font:14px/1.5 var(--font-sans)}th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}th{color:#fff;background:var(--ep-green);font-weight:650}tbody tr:nth-child(even){background:#f7f8f7}tbody tr:hover{background:#e8f5e9}
-    .chapter-number{color:var(--accent);font-size:.55em;vertical-align:.35em}.command-step{max-width:var(--measure);margin:42px 0}.command-step h3{margin:0 0 10px}.command-step pre{margin-bottom:16px}.block-label{margin:18px 0 6px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.args{margin:14px 0 20px}.args dt{margin-top:8px;font-family:var(--font-mono);font-size:13px;font-weight:700}.args dd{margin-left:0;color:var(--muted);font-size:14px}.output-toggle{max-width:var(--measure);margin:14px 0 24px}.output-toggle summary{color:var(--ep-green);font-size:13px;font-weight:700;cursor:pointer}.output-toggle[open] summary{margin-bottom:8px}.causal-graph{display:block;width:100%;max-width:280px;height:auto;margin:24px 0 8px}.image-caption{margin-top:0;color:var(--muted);font-size:13px}
+    .chapter-number{color:var(--accent);font-size:.55em;vertical-align:.35em}.command-step{max-width:var(--measure);margin:42px 0}.command-step h3{margin:0 0 10px}.command-step pre{margin-bottom:16px}.block-label{margin:18px 0 6px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.args{margin:14px 0 20px}.args dt{margin-top:8px;font-family:var(--font-mono);font-size:13px;font-weight:700}.args dd{margin-left:0;color:var(--muted);font-size:14px}.output-toggle{max-width:var(--measure);margin:12px 0}.output-toggle+ .output-toggle{margin-bottom:24px}.output-toggle summary{color:var(--ep-green);font-size:13px;font-weight:700;cursor:pointer}.output-toggle[open] summary{margin-bottom:8px}.human-output{color:#eef7f1;background:#26362d}.causal-graph{display:block;width:100%;max-width:280px;height:auto;margin:24px 0 8px}.image-caption{margin-top:0;color:var(--muted);font-size:13px}
     footer{margin-top:90px;padding-top:28px;color:var(--muted);border-top:3px solid var(--ep-green);font:13px/1.5 var(--font-sans)}
     @media(max-width:980px){nav{position:static;width:auto}nav>a:not(.brand-lockup){display:inline-block}.brand-lockup{max-width:290px}nav .part{display:block}main{margin-left:0}article{padding:28px 24px 80px}}@media(max-width:650px){h2{font-size:29px}}
-    @media print{nav,#progress,.copy{display:none!important}main{margin:0}article{max-width:none;padding:0}body{color:#000;background:#fff;font-size:11pt}h2{break-before:page;margin-top:0}pre{white-space:pre-wrap;color:#000;background:#eee;border:1px solid #aaa}table{break-inside:avoid}.output-toggle>pre{display:block!important}.output-toggle summary{display:none}}
+    @media print{nav,#progress,.copy{display:none!important}main{margin:0}article{max-width:none;padding:0}body{color:#000;background:#fff;font-size:11pt}h2{break-before:page;margin-top:0}pre{white-space:pre-wrap;color:#000;background:#eee;border:1px solid #aaa}table{break-inside:avoid}.output-toggle>pre{display:block!important}.output-toggle summary{display:none}.human-toggle{display:none}}
   </style>
 </head>
 <body>
@@ -403,20 +403,109 @@
   </footer>
 </article></main>
 <script>
+  const precedingCommand = (element) => {
+    let current = element.previousElementSibling;
+    while (current && current.tagName !== "PRE") current = current.previousElementSibling;
+    return current ? current.textContent.trim() : "";
+  };
+  const humanView = (command, payload) => {
+    const data = payload.data || {};
+    if (command.includes(" job generate ")) {
+      return [
+        "EDSL Jobs package",
+        `Phase: ${data.phase}`,
+        `Jobs: ${data.output_path}`,
+        `Questions: ${(data.question_names || []).join(", ")}`,
+        `Agents: ${data.agent_count}  Scenarios: ${data.scenario_count}`,
+        `Run: ep run ${data.output_path} --model <model-name> --output ${data.expected_results_path}`
+      ].join("\n");
+    }
+    if (command.startsWith("premortem init ")) {
+      return `Pre-mortem initialized\nProject: ${data.id}\nInitiative: ${data.initiative}\nFailure: ${data.failure_statement || "See project record"}\nNext step: premortem persona add`;
+    }
+    if (command.includes(" ingest personas ")) {
+      const first = (data.personas || [])[0] || {};
+      return `Ingested ${data.created} personas\n\nID     Name          Role\n${first.id || ""}   ${first.name || ""}   ${first.role || ""}\n…`;
+    }
+    if (command.includes(" persona add ")) {
+      return `Persona added\nID: ${data.id}\nName: ${data.name}\nRole: ${data.role}`;
+    }
+    if (command.endsWith("persona list")) {
+      const first = Array.isArray(data) ? data[0] || {} : {};
+      return `ID     Name             Role\n${first.id || ""}   ${first.name || ""}   ${first.role || ""}\n…`;
+    }
+    if (command.includes(" graph add-node ")) {
+      return `Node added\nID: ${data.id}\nLabel: ${data.label}\nReasons: ${(data.reason_ids || []).join(", ") || "—"}`;
+    }
+    if (command.includes(" graph add-edge ")) {
+      return `Edge added\nID: ${data.id}\nFrom: ${data.source}\nTo: ${data.target}\nLabel: ${data.label || "—"}`;
+    }
+    if (command.endsWith("graph list")) {
+      return `Nodes\nID     Label\nn001   Colgate name makes entrées seem unappetizing\nn002   Household trial remains below plan\n\nEdges\nID     From    To      Label\ne001   n001    n002    brand-category association suppresses first purchase`;
+    }
+    if (command.includes(" score set ")) {
+      return `Score set\nNode: ${data.node_id}\nLikelihood: ${data.likelihood}\nImpact: ${data.impact}`;
+    }
+    if (command.includes(" analyze report ")) {
+      return `HTML report written to ${data.output_path}`;
+    }
+    return null;
+  };
   document.querySelectorAll(".block-label").forEach((label) => {
     if (label.textContent.trim() !== "Output") return;
     const output = label.nextElementSibling;
     if (!output || output.tagName !== "PRE") return;
+    const command = precedingCommand(label);
     const details = document.createElement("details");
     details.className = "output-toggle";
     const summary = document.createElement("summary");
-    summary.textContent = "Show output";
+    summary.textContent = "Show JSON output";
     details.appendChild(summary);
     label.replaceWith(details);
     details.appendChild(output);
     details.addEventListener("toggle", () => {
-      summary.textContent = details.open ? "Hide output" : "Show output";
+      summary.textContent = details.open ? "Hide JSON output" : "Show JSON output";
     });
+    if (!command.startsWith("premortem ")) return;
+    try {
+      const rendered = humanView(command, JSON.parse(output.textContent));
+      if (!rendered) return;
+      const humanDetails = document.createElement("details");
+      humanDetails.className = "output-toggle human-toggle";
+      const humanSummary = document.createElement("summary");
+      humanSummary.textContent = "Show --human output";
+      const humanPre = document.createElement("pre");
+      humanPre.className = "human-output";
+      const humanCode = document.createElement("code");
+      humanCode.textContent = rendered;
+      humanPre.appendChild(humanCode);
+      humanDetails.append(humanSummary, humanPre);
+      details.after(humanDetails);
+      humanDetails.addEventListener("toggle", () => {
+        humanSummary.textContent = humanDetails.open ? "Hide --human output" : "Show --human output";
+      });
+    } catch (_) {}
+  });
+  document.querySelectorAll(".block-label").forEach((label) => {
+    if (label.textContent.trim() !== "Command") return;
+    const pre = label.nextElementSibling;
+    const code = pre && pre.querySelector("code");
+    if (!code) return;
+    pre.classList.add("command-code");
+    const text = code.textContent;
+    const pattern = /(--[\w-]+)|("[^"]*"|'[^']*')|\b(premortem|ep)\b/g;
+    const fragment = document.createDocumentFragment();
+    let position = 0;
+    for (const match of text.matchAll(pattern)) {
+      fragment.append(document.createTextNode(text.slice(position, match.index)));
+      const span = document.createElement("span");
+      span.className = match[1] ? "syntax-option" : match[2] ? "syntax-string" : "syntax-program";
+      span.textContent = match[0];
+      fragment.append(span);
+      position = match.index + match[0].length;
+    }
+    fragment.append(document.createTextNode(text.slice(position)));
+    code.replaceChildren(fragment);
   });
   document.querySelectorAll("pre").forEach((pre) => {
     const button = document.createElement("button");
