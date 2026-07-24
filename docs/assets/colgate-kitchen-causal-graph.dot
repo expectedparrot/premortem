@@ -4,7 +4,7 @@ digraph premortem {
     bgcolor="transparent",
     pad=0.25,
     nodesep=0.45,
-    ranksep=0.8,
+    ranksep=0.65,
     fontname="Helvetica"
   ];
   node [
