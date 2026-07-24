@@ -18,16 +18,14 @@
     .eyebrow{color:var(--accent);font:800 12px/1 var(--font-sans);letter-spacing:.13em;text-transform:uppercase}h1,h2,h3,h4{font-family:var(--font-serif);font-weight:600;line-height:1.3}
     h1{max-width:760px;margin:14px 0 20px;font-size:clamp(42px,6vw,62px);letter-spacing:-.025em}h2{margin:80px 0 22px;padding:12px 0 8px;color:var(--ep-green);font-size:32px;letter-spacing:-.015em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}h3{margin:42px 0 14px;font-size:23px}h4{margin:28px 0 8px;color:var(--muted);font-size:18px}
     .dek{max-width:720px;color:var(--muted);font-size:21px;line-height:1.5}.metadata{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:28px;color:var(--muted);font:13px/1.4 var(--font-sans)}
-    p,ul,ol,table,pre,.callout,figure{max-width:var(--measure)}a{color:var(--ep-green);text-decoration:none}a:hover{color:var(--ep-green-light);text-decoration:underline}li::marker{color:var(--ep-green)}code{padding:.15em .35em;color:var(--ink);background:#f2f4f2;border-radius:4px;font-family:var(--font-mono);font-size:.88em}
+    p,ul,ol,dl,table,pre{max-width:var(--measure)}a{color:var(--ep-green);text-decoration:none}a:hover{color:var(--ep-green-light);text-decoration:underline}li::marker{color:var(--ep-green)}code{padding:.15em .35em;color:var(--ink);background:#f2f4f2;border-radius:4px;font-family:var(--font-mono);font-size:.88em}
     pre{position:relative;overflow-x:auto;margin:18px 0 26px;padding:20px 54px 20px 22px;color:#d4d4d4;background:var(--code);border-radius:8px;font:13px/1.55 var(--font-mono)}pre code{padding:0;color:inherit;background:none}
     .copy{position:absolute;top:10px;right:10px;padding:5px 8px;color:#d8ebe0;background:#34453b;border:0;border-radius:5px;font:11px var(--font-sans);cursor:pointer}.copy:hover{color:#fff;background:var(--ep-green)}
-    .callout{margin:24px 0;padding:18px 22px;background:linear-gradient(135deg,#f8faf8 0%,#f0f7f2 100%);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}.callout.warning{background:#fff8eb;border-color:#c4862c}
     table{width:100%;margin:20px 0 28px;border-collapse:collapse;font:14px/1.5 var(--font-sans)}th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}th{color:#fff;background:var(--ep-green);font-weight:650}tbody tr:nth-child(even){background:#f7f8f7}tbody tr:hover{background:#e8f5e9}
-    figure{margin:30px 0 36px;padding:20px;background:var(--panel);border:1px solid var(--rule);border-radius:8px}figure svg{display:block;width:100%;height:auto}figcaption{margin-top:14px;color:var(--muted);font:13px/1.45 var(--font-sans)}
-    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:var(--measure)}.card{padding:18px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 2px 7px rgba(0,0,0,.035)}.card h4{margin-top:0}.chapter-number{color:var(--accent);font-size:.55em;vertical-align:.35em}.command-step{max-width:var(--measure);margin:30px 0 46px;padding:20px;border:1px solid var(--rule);border-radius:10px;background:#fbfcfb}.command-step h3{margin:0 0 10px}.command-step pre{margin-bottom:16px}.block-label{margin:18px 0 6px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.args{margin:14px 0 20px}.args dt{margin-top:8px;font-family:var(--font-mono);font-size:13px;font-weight:700}.args dd{margin-left:0;color:var(--muted);font-size:14px}
+    .chapter-number{color:var(--accent);font-size:.55em;vertical-align:.35em}.command-step{max-width:var(--measure);margin:42px 0}.command-step h3{margin:0 0 10px}.command-step pre{margin-bottom:16px}.block-label{margin:18px 0 6px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.args{margin:14px 0 20px}.args dt{margin-top:8px;font-family:var(--font-mono);font-size:13px;font-weight:700}.args dd{margin-left:0;color:var(--muted);font-size:14px}
     footer{margin-top:90px;padding-top:28px;color:var(--muted);border-top:3px solid var(--ep-green);font:13px/1.5 var(--font-sans)}
-    @media(max-width:980px){nav{position:static;width:auto}nav>a:not(.brand-lockup){display:inline-block}.brand-lockup{max-width:290px}nav .part{display:block}main{margin-left:0}article{padding:28px 24px 80px}}@media(max-width:650px){.grid-2{grid-template-columns:1fr}h2{font-size:29px}}
-    @media print{nav,#progress,.copy{display:none!important}main{margin:0}article{max-width:none;padding:0}body{color:#000;background:#fff;font-size:11pt}h2{break-before:page;margin-top:0}pre{white-space:pre-wrap;color:#000;background:#eee;border:1px solid #aaa}figure,table,.callout{break-inside:avoid}}
+    @media(max-width:980px){nav{position:static;width:auto}nav>a:not(.brand-lockup){display:inline-block}.brand-lockup{max-width:290px}nav .part{display:block}main{margin-left:0}article{padding:28px 24px 80px}}@media(max-width:650px){h2{font-size:29px}}
+    @media print{nav,#progress,.copy{display:none!important}main{margin:0}article{max-width:none;padding:0}body{color:#000;background:#fff;font-size:11pt}h2{break-before:page;margin-top:0}pre{white-space:pre-wrap;color:#000;background:#eee;border:1px solid #aaa}table{break-inside:avoid}}
   </style>
 </head>
 <body>
@@ -66,24 +64,13 @@
     <h2><span class="chapter-number">01</span> Orientation</h2>
     <p>A pre-mortem assumes that an initiative has already failed and works backward to explain how. This prospective-hindsight frame gives participants permission to surface concerns that ordinary planning can suppress.</p>
     <p>Premortem turns that exercise into an auditable workflow. It separates divergent discovery from causal synthesis and keeps recommendations attached to the failure mechanisms they are meant to change.</p>
-    <div class="grid-2">
-      <div class="card"><h4>Imagine</h4><p>Describe definitive failure as a completed fact, including visible consequences.</p></div>
-      <div class="card"><h4>Diversify</h4><p>Use distinct stakeholder lenses to expose different incentives, information, and pain points.</p></div>
-      <div class="card"><h4>Explain</h4><p>Organize failure stories into a compact causal graph of roots, effects, and outcomes.</p></div>
-      <div class="card"><h4>Intervene</h4><p>Target dangerous pathways with mitigations and research that can change the decision.</p></div>
-    </div>
-    <div class="callout"><strong>A decision aid, not a prediction.</strong> The objective is not to estimate one inevitable future. It is to identify plausible mechanisms early enough to prevent them or test the assumptions behind them.</div>
-    <figure>
-      <svg viewBox="0 0 760 145" role="img" aria-label="Premortem workflow">
-        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#50646a"/></marker></defs>
-        <g font-family="Arial,Helvetica,sans-serif" font-size="13" text-anchor="middle">
-          <g fill="#edf7f1" stroke="#428a5f"><rect x="10" y="40" width="110" height="54" rx="7"/><rect x="145" y="40" width="110" height="54" rx="7"/><rect x="280" y="40" width="110" height="54" rx="7"/><rect x="415" y="40" width="110" height="54" rx="7"/><rect x="550" y="40" width="110" height="54" rx="7"/></g>
-          <text x="65" y="63"><tspan x="65">Define imagined</tspan><tspan x="65" dy="18">failure</tspan></text><text x="200" y="63"><tspan x="200">Generate views</tspan><tspan x="200" dy="18">and reasons</tspan></text><text x="335" y="63"><tspan x="335">Build a causal</tspan><tspan x="335" dy="18">graph</tspan></text><text x="470" y="63"><tspan x="470">Design targeted</tspan><tspan x="470" dy="18">interventions</tspan></text><text x="605" y="63"><tspan x="605">Research and</tspan><tspan x="605" dy="18">report</tspan></text>
-          <g stroke="#50646a" stroke-width="2" marker-end="url(#arrow)"><line x1="122" y1="67" x2="140" y2="67"/><line x1="257" y1="67" x2="275" y2="67"/><line x1="392" y1="67" x2="410" y2="67"/><line x1="527" y1="67" x2="545" y2="67"/></g>
-        </g>
-      </svg>
-      <figcaption>The workflow alternates generation, analyst synthesis, and explicit user review.</figcaption>
-    </figure>
+    <ol>
+      <li><strong>Imagine:</strong> describe definitive failure as a completed fact, including visible consequences.</li>
+      <li><strong>Diversify:</strong> use stakeholder lenses with different incentives, information, and exposure.</li>
+      <li><strong>Explain:</strong> organize their failure stories into a compact causal graph.</li>
+      <li><strong>Intervene:</strong> target dangerous pathways with mitigations and decision-relevant research.</li>
+    </ol>
+    <p><strong>A pre-mortem is a decision aid, not a prediction.</strong> Its purpose is to identify plausible mechanisms early enough to prevent them or test the assumptions behind them.</p>
   </section>
 
   <section id="output-contract">
@@ -119,7 +106,7 @@
   "warnings": [],
   "next_actions": []
 }</code></pre>
-    <div class="callout"><strong>Human output is explicit.</strong> Add <code>--human</code> when reading interactively. JSON remains the stable default for agents, scripts, and tests.</div>
+    <p><strong>Human output is explicit.</strong> Add <code>--human</code> when reading interactively. JSON remains the stable default for agents, scripts, and tests.</p>
   </section>
 
   <section id="edsl-jobs">
@@ -170,7 +157,7 @@
       <div class="block-label">Output</div>
       <pre><code>{"schema_version":"1.0","ok":true,"data":{"created":5,"personas":[{"id":"p001","name":"Alex Kim","role":"IT Systems Administrator"}]},"warnings":[],"next_actions":[]}</code></pre>
     </div>
-    <div class="callout"><strong>Preserve both artifacts.</strong> The <code>*.jobs.ep</code> file records what was asked and of whom. The <code>*-results.ep</code> file records the returned answers and model provenance. Premortem state is updated only by the explicit ingest command.</div>
+    <p><strong>Preserve both artifacts.</strong> The <code>*.jobs.ep</code> file records what was asked and of whom. The <code>*-results.ep</code> file records the returned answers and model provenance. Premortem state is updated only by the explicit ingest command.</p>
   </section>
 
   <section id="failure">
@@ -182,7 +169,7 @@
       <tr><td>Leaves causes for the analysis.</td><td>Embeds a favored causal explanation.</td></tr>
       <tr><td>Avoids hedging.</td><td>Uses “might,” “could,” or “possibly.”</td></tr>
     </tbody></table>
-    <div class="callout"><strong>Example.</strong> “It is six months after launch. Adoption remains below 10%, support costs have doubled, and three key customers have left.” The statement is vivid and measurable without claiming why it happened.</div>
+    <p><strong>Example.</strong> “It is six months after launch. Adoption remains below 10%, support costs have doubled, and three key customers have left.” The statement is vivid and measurable without claiming why it happened.</p>
     <p><code>init</code> creates the project store. <code>--initiative</code> names the decision; <code>--failure</code> supplies the approved completed-fact outcome. Optional <code>--description</code> adds operating context and <code>--project-dir</code> overrides <code>.premortem/</code>.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem init --initiative "Product launch" \
@@ -207,7 +194,7 @@
     "requires_user_approval": false
   }]
 }</code></pre>
-    <div class="callout warning"><strong>Approval checkpoint.</strong> Show the complete failure statement to the decision owner and get explicit approval before initializing the project.</div>
+    <p><strong>Approval checkpoint.</strong> Show the complete failure statement to the decision owner and get explicit approval before initializing the project.</p>
   </section>
 
   <section id="personas">
@@ -236,7 +223,7 @@
   "warnings": [],
   "next_actions": []
 }</code></pre>
-    <div class="callout warning"><strong>Approval checkpoint.</strong> Review the persona set before generating reasons. Replace generic or redundant roles and check that consequential outsiders are represented.</div>
+    <p><strong>Approval checkpoint.</strong> Review the persona set before generating reasons. Replace generic or redundant roles and check that consequential outsiders are represented.</p>
   </section>
 
   <section id="reasons">
@@ -261,12 +248,12 @@
   <section id="graph">
     <h2><span class="chapter-number">05</span> Causal graph</h2>
     <p>Synthesize the reasons into a small directed graph: roughly three or four root causes, two or three intermediate effects, and one or two terminal outcomes. Edges should name causal mechanisms, not merely imply sequence.</p>
-    <div class="grid-2">
-      <div class="card"><h4>Root causes</h4><p>No incoming edges. These are upstream conditions that create or amplify the pathway.</p></div>
-      <div class="card"><h4>Intermediate effects</h4><p>Where causes combine, feedback develops, or symptoms begin to propagate.</p></div>
-      <div class="card"><h4>Terminal outcomes</h4><p>No outgoing edges. These connect directly to the approved failure statement.</p></div>
-      <div class="card"><h4>Convergence points</h4><p>Nodes reached by multiple pathways. These are often high-leverage intervention targets.</p></div>
-    </div>
+    <dl>
+      <dt>Root causes</dt><dd>No incoming edges. These upstream conditions create or amplify a pathway.</dd>
+      <dt>Intermediate effects</dt><dd>Places where causes combine, feedback develops, or symptoms propagate.</dd>
+      <dt>Terminal outcomes</dt><dd>No outgoing edges. These connect directly to the approved failure statement.</dd>
+      <dt>Convergence points</dt><dd>Nodes reached by multiple pathways and often useful as intervention targets.</dd>
+    </dl>
     <p><code>graph add-node</code> stores one causal factor. <code>--label</code> states the mechanism; repeat <code>--reason</code> to attach the evidence records that support it.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem graph add-node --label "Permission migration blocks setup" --reason r001</code></pre>
@@ -302,7 +289,7 @@
   "warnings": [],
   "next_actions": []
 }</code></pre>
-    <div class="callout warning"><strong>Approval checkpoint.</strong> The graph is analyst work. Review it for missing mechanisms, overloaded nodes, and ambiguous edges before moving to mitigation.</div>
+    <p><strong>Approval checkpoint.</strong> The graph is analyst work. Review it for missing mechanisms, overloaded nodes, and ambiguous edges before moving to mitigation.</p>
   </section>
 
   <section id="score">
@@ -324,7 +311,7 @@
   <section id="mitigations">
     <h2><span class="chapter-number">07</span> Mitigations</h2>
     <p>Every mitigation should name the graph node it targets and specify who does what by when. Separate prevention, early detection, and response; they intervene at different points in the pathway.</p>
-    <div class="callout"><strong>Concrete form.</strong> “Before the pilot begins, the customer-success lead will test permission migration with five existing administrators and publish the observed completion and abandonment rates.”</div>
+    <p><strong>Concrete form.</strong> “Before the pilot begins, the customer-success lead will test permission migration with five existing administrators and publish the observed completion and abandonment rates.”</p>
     <p><code>job generate mitigations</code> packages one interview per persona. <code>--good-example</code> demonstrates an owned, timed intervention; <code>--output</code> names the Jobs artifact. Optional <code>--bad-example</code> identifies language to reject.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem job generate mitigations \
@@ -391,7 +378,7 @@
       <li>Build, run, and ingest the research agenda and summary.</li>
       <li>Render the report and hand off the decision.</li>
     </ol>
-    <div class="callout"><strong>Use the CLI as the source of truth.</strong> Project state lives in <code>.premortem/</code>. Do not edit its JSON files directly; use commands so validation and workflow state remain consistent.</div>
+    <p><strong>Use the CLI as the source of truth.</strong> Project state lives in <code>.premortem/</code>. Do not edit its JSON files directly; use commands so validation and workflow state remain consistent.</p>
   </section>
 
   <footer>
