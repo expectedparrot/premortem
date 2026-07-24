@@ -269,7 +269,7 @@
       <dt>Convergence points</dt><dd>Nodes reached by multiple pathways and often useful as intervention targets.</dd>
     </dl>
     <img class="causal-graph" src="assets/colgate-kitchen-causal-graph.svg" alt="Causal graph showing the Colgate name making entrées seem unappetizing, suppressing household trial, lowering retailer sell-through, and causing grocery chains to delist the line.">
-    <p class="image-caption">A simplified pathway from the maintained Colgate Kitchen example. A full graph should also include operational, food-safety, pricing, and supply-chain branches where the evidence supports them.</p>
+    <p class="image-caption">A Graphviz rendering of maintained DOT source, using the same causal model emitted by <code>premortem graph export</code>. A full graph should also include operational, food-safety, pricing, and supply-chain branches where the evidence supports them.</p>
     <p><code>graph add-node</code> stores one causal factor. <code>--label</code> states the mechanism; repeat <code>--reason</code> to attach the evidence records that support it.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem graph add-node --label "Colgate name makes entrées seem unappetizing" --reason r001</code></pre>
