@@ -14,7 +14,8 @@ Set up Premortem and facilitate a structured pre-mortem with me.
 
 Install the current Premortem and EDSL `main` branches from GitHub. If `uv` is
 not installed, first run `python -m pip install --upgrade uv`. Then install both
-CLIs as a managed tool:
+CLIs as a managed tool. `uv tool install` provides an isolated environment
+without relying on a project virtual environment or shell activation:
 
 uv tool install --upgrade --force \
   --with-executables-from "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
@@ -22,10 +23,16 @@ uv tool install --upgrade --force \
 
 Verify that both command-line tools are available:
 
+uv tool dir --bin
 command -v premortem
 command -v ep
 premortem --help
 ep --help
+
+Confirm that `command -v` resolves both commands inside the directory reported
+by `uv tool dir --bin`. If either command resolves to an older installation,
+do not use it: run `uv tool update-shell`, verify again, or invoke the commands
+by their absolute paths in the uv tool bin directory.
 
 Run `ep auth status`. If authentication is missing, run `ep auth login` and
 follow its login flow; let the EDSL CLI create and manage the repository-local
