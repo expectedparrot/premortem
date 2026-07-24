@@ -421,8 +421,12 @@
     <pre><code>{"schema_version":"1.0","ok":true,"data":{"phase":"causal-graph","doc_topic":"causal-graph","markdown":"# Causal Graph\n...","checklist":["Read failure reasons and synthesize about 8 causal nodes.","Add about 10 directed edges with concise mechanism labels."]},"warnings":[],"next_actions":[]}</code></pre>
     <h3>Copy this into a fresh Codex or Claude Code session</h3>
     <p>The following bootstrap prompt gives a new coding agent enough information to install the package, discover its role, and continue by following state-aware guidance.</p>
-    <pre class="prompt-block"><code>Install Premortem from the repository:
-python -m pip install "git+https://github.com/expectedparrot/premortem.git"
+    <pre class="prompt-block"><code>Install the current Premortem and EDSL main branches. If uv is not installed,
+first run `python -m pip install --upgrade uv`, then run:
+
+uv tool install --upgrade --force \
+  --with-executables-from "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
+  "premortem @ git+https://github.com/expectedparrot/premortem.git@main"
 
 You are facilitating a structured pre-mortem with me. Do not expect me to know
 the method and do not edit .premortem JSON files directly.

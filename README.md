@@ -12,10 +12,12 @@ premortem runs a Gary Klein-style pre-mortem workflow for decisions, launches, p
 ```text
 Set up Premortem and facilitate a structured pre-mortem with me.
 
-Install the current Premortem and EDSL `main` branches from GitHub:
+Install the current Premortem and EDSL `main` branches from GitHub. If `uv` is
+not installed, first run `python -m pip install --upgrade uv`. Then install both
+CLIs as a managed tool:
 
-python -m pip install --upgrade --no-cache-dir \
-  "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
+uv tool install --upgrade --force \
+  --with-executables-from "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
   "premortem @ git+https://github.com/expectedparrot/premortem.git@main"
 
 Verify that both command-line tools are available:
