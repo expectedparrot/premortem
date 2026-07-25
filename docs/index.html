@@ -89,7 +89,7 @@
 
   <section id="output-contract">
     <h2>Technical reference: JSON output</h2>
-    <p>Every command emits one JSON document by default. Automation should branch on the boolean <code>ok</code>, read successful results from <code>data</code>, and use <code>next_actions</code> to discover executable follow-up commands. The <code>command</code> array records the real invocation.</p>
+    <p>Every command emits one JSON document by default. Automation should branch on the boolean <code>ok</code>, read successful results from <code>data</code>, and use <code>next_actions</code> to discover executable follow-up commands. The <code>command</code> array records the Premortem subcommand. Each action declares whether it mutates state, requires network access, or needs user approval.</p>
     <pre><code>{
   "schema_version": "1.0",
   "ok": true,
@@ -121,6 +121,7 @@
   "next_actions": []
 }</code></pre>
     <p><strong>Human output is explicit.</strong> Add <code>--human</code> when reading interactively. JSON remains the stable default for agents, scripts, and tests.</p>
+    <p><strong>Examples are abbreviated.</strong> The tutorial keeps the complete envelope fields but may omit timestamps, notes, saved-object metadata, or additional collection members inside <code>data</code>. The CLI output remains the source of truth.</p>
   </section>
 
   <section id="edsl-jobs">
@@ -133,7 +134,7 @@
       <div class="block-label">Command</div>
       <pre><code>premortem job generate personas --context "Consumer packaged-goods launch strategist" --requirements "brand director,grocery category buyer,food safety lead,co-manufacturer operator,time-pressed parent" --output jobs/personas.jobs.ep</code></pre>
       <div class="block-label">Output</div>
-      <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"personas","output_path":"jobs/personas.jobs.ep","expected_results_path":"jobs/personas-results.ep","question_names":["personas"],"agent_count":1,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
+      <pre><code>{"schema_version":"1.0","ok":true,"command":["job","generate","personas"],"data":{"object_type":"Jobs","phase":"personas","output_path":"jobs/personas.jobs.ep","expected_results_path":"jobs/personas-results.ep","question_names":["personas"],"agent_count":1,"scenario_count":1,"model_count":0},"warnings":[],"next_actions":[{"kind":"command","label":"Run `ep inspect jobs/personas.jobs.ep`","command":["ep","inspect","jobs/personas.jobs.ep"],"mutates_state":false,"requires_network":false,"requires_user_approval":false}]}</code></pre>
     </div>
     <div class="command-step">
       <h3>2. Inspect the package</h3>
@@ -169,7 +170,7 @@
       <div class="block-label">Command</div>
       <pre><code>premortem ingest personas --from jobs/personas-results.ep</code></pre>
       <div class="block-label">Output</div>
-      <pre><code>{"schema_version":"1.0","ok":true,"data":{"created":5,"personas":[{"id":"p001","name":"Maya Chen","role":"Colgate brand director"}]},"warnings":[],"next_actions":[]}</code></pre>
+      <pre><code>{"schema_version":"1.0","ok":true,"command":["ingest","personas"],"data":{"created":5,"personas":[{"id":"p001","name":"Maya Chen","role":"Colgate brand director"}]},"warnings":[],"next_actions":[]}</code></pre>
     </div>
     <p><strong>Preserve both artifacts.</strong> The <code>*.jobs.ep</code> file records what was asked and of whom. The <code>*-results.ep</code> file records the returned answers and model provenance. Premortem state is updated only by the explicit ingest command.</p>
   </section>
@@ -197,11 +198,12 @@
   "data": {
     "id": "pm_2026_0723120000",
     "initiative": "Colgate Kitchen entrée launch",
-    "failure_statement": "It is six months after launch...",
-    "phase": "personas"
+    "failure_statement": "It is twelve months after launch...",
+    "description": null
   },
   "warnings": [],
   "next_actions": [{
+    "kind": "command",
     "label": "Run `premortem persona add`",
     "command": ["premortem", "persona", "add"],
     "mutates_state": true,
@@ -220,7 +222,7 @@
     <div class="block-label">Command</div>
     <pre><code>premortem persona add --name grocery_buyer --role "Frozen-food category buyer"</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"p001","name":"grocery_buyer","role":"Frozen-food category buyer","perspective":null},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["persona","add"],"data":{"id":"p001","name":"grocery_buyer","role":"Frozen-food category buyer","perspective":null},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>persona list</code> takes no required arguments and returns every stored persona. Add <code>--human</code> for a Rich table.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem persona list</code></pre>
@@ -256,7 +258,7 @@
   --good-example "Shoppers notice the Colgate name but associate it with toothpaste, so fewer households try the lasagna and weekly unit velocity falls below retailer hurdle rates." \
   --output jobs/reasons.jobs.ep</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"reasons","output_path":"jobs/reasons.jobs.ep","expected_results_path":"jobs/reasons-results.ep","question_names":["episodic_reasons","structural_reasons"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["job","generate","reasons"],"data":{"object_type":"Jobs","phase":"reasons","output_path":"jobs/reasons.jobs.ep","expected_results_path":"jobs/reasons-results.ep","question_names":["episodic_reasons","structural_reasons"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[],"next_actions":[{"kind":"command","label":"Run `ep inspect jobs/reasons.jobs.ep`","command":["ep","inspect","jobs/reasons.jobs.ep"],"mutates_state":false,"requires_network":false,"requires_user_approval":false}]}</code></pre>
     <p>If the output reads like a generic risk register, regenerate with stronger domain context and one example at the desired level of specificity.</p>
   </section>
 
@@ -275,17 +277,17 @@
     <div class="block-label">Command</div>
     <pre><code>premortem graph add-node --label "Colgate name makes entrées seem unappetizing" --reason r001</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"n001","label":"Colgate name makes entrées seem unappetizing","reason_ids":["r001"]},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["graph","add-node"],"data":{"id":"n001","label":"Colgate name makes entrées seem unappetizing","reason_ids":["r001"]},"warnings":[],"next_actions":[]}</code></pre>
     <p>Run the same command for the downstream effect. Here <code>--label</code> names the effect and <code>--reason r002</code> links its supporting reason.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem graph add-node --label "Household trial remains below plan" --reason r002</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"n002","label":"Household trial remains below plan","reason_ids":["r002"]},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["graph","add-node"],"data":{"id":"n002","label":"Household trial remains below plan","reason_ids":["r002"]},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>graph add-edge</code> records direction and mechanism. <code>--from</code> is the cause node; <code>--to</code> is the effect node; <code>--label</code> explains how the cause produces the effect.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem graph add-edge --from n001 --to n002 --label "brand-category association suppresses first purchase"</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"id":"e001","source":"n001","target":"n002","label":"brand-category association suppresses first purchase"},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["graph","add-edge"],"data":{"id":"e001","source":"n001","target":"n002","label":"brand-category association suppresses first purchase"},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>graph list</code> takes no required arguments and returns the complete node and edge collections.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem graph list</code></pre>
@@ -321,7 +323,7 @@
     <div class="block-label">Command</div>
     <pre><code>premortem score set --node n001 --likelihood high --impact high</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"node_id":"n001","likelihood":"high","impact":"high","notes":null},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["score","set"],"data":{"node_id":"n001","likelihood":"high","impact":"high","notes":null},"warnings":[],"next_actions":[]}</code></pre>
   </section>
 
   <section id="mitigations">
@@ -334,7 +336,12 @@
   --good-example "Before national production authorization, consumer insights runs a 600-person branded-versus-blind concept test and stops the Colgate-branded launch if purchase intent is eight points lower." \
   --output jobs/mitigations.jobs.ep</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"mitigations","output_path":"jobs/mitigations.jobs.ep","expected_results_path":"jobs/mitigations-results.ep","question_names":["mitigations"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["job","generate","mitigations"],"data":{"object_type":"Jobs","phase":"mitigations","output_path":"jobs/mitigations.jobs.ep","expected_results_path":"jobs/mitigations-results.ep","question_names":["mitigations"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[],"next_actions":[{"kind":"command","label":"Run `ep inspect jobs/mitigations.jobs.ep`","command":["ep","inspect","jobs/mitigations.jobs.ep"],"mutates_state":false,"requires_network":false,"requires_user_approval":false}]}</code></pre>
+    <p>The EDSL question returns a structured record with <code>action</code>, <code>owner</code>, <code>timing</code>, <code>node_ids</code>, and <code>mechanism</code>. After the approved <code>ep run</code>, ingest that Results artifact:</p>
+    <div class="block-label">Command</div>
+    <pre><code>premortem ingest mitigations --from jobs/mitigations-results.ep</code></pre>
+    <div class="block-label">Output</div>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["ingest","mitigations"],"data":{"created":5,"mitigations":[{"id":"m001","text":"Run a branded-versus-blind concept test before production authorization.","node_ids":["n001"],"notes":"Owner: Consumer insights director\nTiming: Before production authorization\nMechanism: Tests whether parent-brand association suppresses trial"}]},"warnings":[],"next_actions":[]}</code></pre>
     <p>A mitigation with no graph target is probably too broad. Map it to a mechanism or treat it as a weak recommendation requiring revision.</p>
   </section>
 
@@ -345,7 +352,12 @@
     <div class="block-label">Command</div>
     <pre><code>premortem job generate research-agenda --output jobs/research-agenda.jobs.ep</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"object_type":"Jobs","phase":"research_agenda","output_path":"jobs/research-agenda.jobs.ep","expected_results_path":"jobs/research-agenda-results.ep","question_names":["research_agenda"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["job","generate","research-agenda"],"data":{"object_type":"Jobs","phase":"research_agenda","output_path":"jobs/research-agenda.jobs.ep","expected_results_path":"jobs/research-agenda-results.ep","question_names":["research_agenda"],"agent_count":5,"scenario_count":1,"model_count":0},"warnings":[],"next_actions":[{"kind":"command","label":"Run `ep inspect jobs/research-agenda.jobs.ep`","command":["ep","inspect","jobs/research-agenda.jobs.ep"],"mutates_state":false,"requires_network":false,"requires_user_approval":false}]}</code></pre>
+    <p>Each returned research record has six explicit fields: <code>assumption</code>, <code>uncertainty</code>, <code>method</code>, <code>population</code>, <code>decision_threshold</code>, and <code>node_ids</code>. This makes the result usable by a reporting agent without parsing prose.</p>
+    <div class="block-label">Command</div>
+    <pre><code>premortem ingest research-agenda --from jobs/research-agenda-results.ep</code></pre>
+    <div class="block-label">Output</div>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["ingest","research-agenda"],"data":{"rows":5,"output_path":".premortem/output/results_research_agenda.json","source_results":"jobs/research-agenda-results.ep"},"warnings":[],"next_actions":[{"kind":"command","label":"Run `premortem report context`","command":["premortem","report","context"],"mutates_state":true,"requires_network":false,"requires_user_approval":false}]}</code></pre>
     <table><thead><tr><th>Question</th><th>Decision relevance</th><th>Evidence</th></tr></thead><tbody>
       <tr><td>How much does the Colgate name change purchase intent?</td><td>Determines whether the line can use the parent brand.</td><td>Randomized branded-versus-blind concept test with category buyers.</td></tr>
       <tr><td>What velocity do grocery buyers require after launch?</td><td>Determines the trial volume needed to retain shelf space.</td><td>Interviews and historical reset data from target retail chains.</td></tr>
@@ -356,6 +368,10 @@
     <h2><span class="chapter-number">09</span> Reporting</h2>
     <p>Premortem prepares the analysis; a downstream writing agent writes the audience-specific report. The canonical handoff is a structured JSON bundle containing source evidence, causal paths, risk rankings, mitigation coverage, research material, provenance, and explicit writing instructions.</p>
     <p>Before exporting, run <code>premortem workflow validate</code>. It checks cross-entity references, duplicate edges, self-loops, and causal cycles. Errors should be repaired; warnings identify coverage gaps such as unscored or unmitigated nodes.</p>
+    <div class="block-label">Command</div>
+    <pre><code>premortem workflow validate</code></pre>
+    <div class="block-label">Output</div>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["workflow","validate"],"data":{"valid":true,"errors":[],"warnings":[{"severity":"warning","code":"unmitigated_nodes","message":"Nodes without mitigations: n006.","entity_ids":["n006"]}]},"warnings":[],"next_actions":[]}</code></pre>
     <p><code>report context</code> writes that bundle. With no <code>--output</code>, it uses <code>.premortem/output/report-context.json</code>. Pass a different path when another agent or reporting system expects the artifact elsewhere.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem report context</code></pre>
@@ -397,6 +413,7 @@
       <li>Synthesize nodes and edges manually; then score important nodes.</li>
       <li>Build, run, and ingest mitigations.</li>
       <li>Build, run, and ingest the research agenda.</li>
+      <li>Validate project integrity, repair errors, and review coverage warnings.</li>
       <li>Export report context and give it to a writing agent with audience requirements.</li>
     </ol>
     <p><strong>Use the CLI as the source of truth.</strong> Project state lives in <code>.premortem/</code>. Do not edit its JSON files directly; use commands so validation and workflow state remain consistent.</p>
@@ -410,19 +427,19 @@
     <div class="block-label">Command</div>
     <pre><code>premortem agent-start</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"role":"Facilitate the premortem; do not expect the user to know the method.","rules":["Use the CLI as the source of truth; do not edit .premortem JSON directly.","Read the phase guide before acting.","Stop for approval at required checkpoints."],"state":{"phase":"intake","project_exists":false}},"next_actions":[{"command":["premortem","docs","show","facilitation-guide"]}]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["agent-start"],"data":{"role":"Facilitate the premortem; do not expect the user to know the method.","rules":["Use the CLI as the source of truth; do not edit .premortem JSON directly.","Read the phase guide before acting.","Stop for approval at required checkpoints."],"state":{"phase":"intake","project_exists":false}},"warnings":[],"next_actions":[{"kind":"command","label":"Run `premortem docs show facilitation-guide`","command":["premortem","docs","show","facilitation-guide"],"mutates_state":false,"requires_network":false,"requires_user_approval":false}]}</code></pre>
     <h3>Ask the package what comes next</h3>
     <p><code>workflow next</code> infers the phase from stored artifacts. It returns the phase checklist, recommended steps, and executable actions. Run it after initialization, ingestion, graph changes, or whenever resuming work.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem workflow next</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"phase":"personas","counts":{"personas":0},"checklist":["Build a model-free personas.jobs.ep package.","Review 4-6 personas for specificity and conflicting incentives."],"recommended_next_steps":[{"label":"Build personas Jobs","command":"premortem job generate personas --context \"...\" --requirements \"...\" --output jobs/personas.jobs.ep"}]},"next_actions":[{"command":["premortem","job","generate","personas","--context","...","--requirements","...","--output","jobs/personas.jobs.ep"]}]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["workflow","next"],"data":{"phase":"personas","counts":{"personas":0},"validation":{"valid":true,"errors":[],"warnings":[]},"checklist":["Build a model-free personas.jobs.ep package.","Review 4-6 personas for specificity and conflicting incentives."],"recommended_next_steps":[{"kind":"command","label":"Build personas Jobs","command":"premortem job generate personas --context \"...\" --requirements \"...\" --output jobs/personas.jobs.ep"}]},"warnings":[],"next_actions":[{"kind":"command","label":"Run `premortem job generate personas --context \"...\" --requirements \"...\" --output jobs/personas.jobs.ep`","command":["premortem","job","generate","personas","--context","...","--requirements","...","--output","jobs/personas.jobs.ep"],"mutates_state":true,"requires_network":false,"requires_user_approval":false}]}</code></pre>
     <h3>Load phase-specific technique</h3>
     <p><code>workflow guide</code> combines the relevant packaged document with its quality checklist. The positional argument names the phase, such as <code>personas</code>, <code>reasons</code>, <code>causal-graph</code>, <code>mitigations</code>, or <code>research-agenda</code>.</p>
     <div class="block-label">Command</div>
     <pre><code>premortem workflow guide causal-graph</code></pre>
     <div class="block-label">Output</div>
-    <pre><code>{"schema_version":"1.0","ok":true,"data":{"phase":"causal-graph","doc_topic":"causal-graph","markdown":"# Causal Graph\n...","checklist":["Read failure reasons and synthesize about 8 causal nodes.","Add about 10 directed edges with concise mechanism labels."]},"warnings":[],"next_actions":[]}</code></pre>
+    <pre><code>{"schema_version":"1.0","ok":true,"command":["workflow","guide"],"data":{"phase":"causal-graph","doc_topic":"causal-graph","markdown":"# Causal Graph\n...","checklist":["Read failure reasons and synthesize about 8 causal nodes.","Add about 10 directed edges with concise mechanism labels."]},"warnings":[],"next_actions":[]}</code></pre>
     <h3>Copy this into a fresh Codex or Claude Code session</h3>
     <p>The following bootstrap prompt gives a new coding agent enough information to install the package, discover its role, and continue by following state-aware guidance.</p>
     <pre class="prompt-block"><code>Install the current Premortem and EDSL main branches. If uv is not installed,
@@ -431,6 +448,23 @@ first run `python -m pip install --upgrade uv`, then run:
 uv tool install --upgrade --force \
   --with-executables-from "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
   "premortem @ git+https://github.com/expectedparrot/premortem.git@main"
+
+Verify that `premortem` and `ep` resolve from the directory reported by
+`uv tool dir --bin`:
+
+uv tool dir --bin
+command -v premortem
+command -v ep
+premortem --help
+ep --help
+
+If necessary, run `uv tool update-shell` and verify again.
+
+Run `ep auth status`. If authentication is missing, run `ep auth login` and
+follow its login flow. Let the EDSL CLI create and manage the repository-local
+`.env`; never display, copy, or commit API keys. Then run
+`ep profiles current` to inspect the redacted configuration and `ep check` to
+verify connectivity.
 
 You are facilitating a structured pre-mortem with me. Do not expect me to know
 the method and do not edit .premortem JSON files directly.
@@ -446,8 +480,12 @@ the method and do not edit .premortem JSON files directly.
    estimate its cost, ask me to approve the model run, execute it with `ep run`,
    and ingest the resulting `.ep` file.
 6. After every ingest or material state change, run `premortem workflow next`
-   again. Continue until the report is complete.
-7. Before handing off, run `premortem agent-end` and lead with the recommendation,
+   again. Before report handoff, run `premortem workflow validate` and repair
+   any errors.
+7. Export `.premortem/output/report-context.json` with
+   `premortem report context`; give that evidence bundle and the audience
+   requirements to a writing agent. Direct HTML is only a convenience output.
+8. Before handing off, run `premortem agent-end` and lead with the recommendation,
    research homework, and canonical report path.
 
 Start by running `premortem agent-start`. If no project exists, ask me for the
