@@ -51,7 +51,7 @@ CHECKLISTS: dict[str, list[str]] = {
         "Export the canonical report-context JSON bundle.",
         "Check coverage gaps and optional source-material warnings.",
         "Give the bundle to a writing agent with the audience and desired format.",
-        "Treat direct Markdown or HTML rendering as optional convenience output.",
+        "Require an audience-facing narrative report; do not present a convenience rendering as final.",
     ],
     "repair": [
         "Run premortem workflow validate.",
@@ -262,12 +262,15 @@ def next_steps(phase: str) -> list[dict[str, str]]:
         ],
         "complete": [
             {
+                "label": "Read the required report-authoring handoff",
+                "command": "premortem docs show reporting",
+            },
+            {
                 "label": "Write the audience-specific report",
-                "command": "Give .premortem/output/report-context.json and the audience requirements to a report-writing agent.",
+                "command": "Give .premortem/output/report-context.json and the audience requirements to a report-writing agent; the package HTML is inspection-only, not the final report.",
             },
             {"label": "Inspect status", "command": "premortem status --human"},
             {"label": "Refresh report context after changes", "command": "premortem report context"},
-            {"label": "Optional quick HTML rendering", "command": "premortem report html"},
         ],
         "repair": [
             {"label": "Inspect integrity errors", "command": "premortem workflow validate"},

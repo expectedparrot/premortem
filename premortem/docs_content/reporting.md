@@ -21,10 +21,12 @@ format, tone, and decision context. The writing agent should:
 - Explain the dominant causal paths rather than dumping every graph element.
 - Surface missing scores, uncovered risks, and unresolved assumptions.
 - Never invent facts, owners, costs, probabilities, or research findings.
+- Produce the audience-facing narrative as a separate authored deliverable.
 
 An ingested executive summary is optional source material. It is not required
 to build the context bundle and should not constrain the writing agent.
 
 `premortem report html` and `premortem report generate` remain available as
 quick deterministic renderers, but they are convenience outputs rather than
-the canonical reporting workflow.
+the canonical reporting workflow. They are inspection-only: do not rename,
+copy, or present either renderer as the final audience-facing report.

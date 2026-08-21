@@ -108,6 +108,13 @@ def test_report_context_command_writes_bundle(monkeypatch, tmp_path) -> None:
     assert envelope["data"]["output_path"] == str(output)
     assert envelope["data"]["canonical_output_path"] == str(store.root / "output" / "report-context.json")
     assert envelope["data"]["counts"]["nodes"] == 2
+    assert "report-writing agent" in envelope["data"]["required_handoff"]
+    assert envelope["next_actions"][0]["command"] == [
+        "premortem",
+        "docs",
+        "show",
+        "reporting",
+    ]
     assert bundle["project"]["initiative"] == "Colgate Kitchen"
     assert workflow.infer_phase(store) == "complete"
 
@@ -162,5 +169,29 @@ def test_report_renderers_use_canonical_context(monkeypatch, tmp_path) -> None:
 
     assert html_result.exit_code == 0
     assert markdown_result.exit_code == 0
+    html_envelope = json.loads(html_result.stdout)
+    markdown_envelope = json.loads(markdown_result.stdout)
+    assert html_envelope["data"]["artifact_role"] == "inspection_only"
+    assert markdown_envelope["data"]["artifact_role"] == "inspection_only"
+    assert "Do not present" in html_envelope["warnings"][-1]
+    assert html_envelope["next_actions"][0]["command"] == [
+        "premortem",
+        "docs",
+        "show",
+        "reporting",
+    ]
     assert "Colgate Kitchen" in html_output.read_text()
     assert "# Pre-mortem: Colgate Kitchen" in markdown_output.read_text()
+
+
+def test_complete_workflow_does_not_recommend_convenience_html(monkeypatch, tmp_path) -> None:
+    store = populated_store(tmp_path)
+    runner.invoke(app, ["report", "context", "--project-dir", str(store.root)])
+    result = runner.invoke(app, ["workflow", "next", "--project-dir", str(store.root)])
+
+    assert result.exit_code == 0
+    envelope = json.loads(result.stdout)
+    recommended = envelope["data"]["recommended_next_steps"]
+    assert recommended[0]["command"] == "premortem docs show reporting"
+    assert all(step.get("command") != "premortem report html" for step in recommended)
+    assert all(action["command"] != ["premortem", "report", "html"] for action in envelope["next_actions"])

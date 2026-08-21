@@ -12,6 +12,12 @@ from .common import HumanOption, ProjectDirOption, QuietOption, fail, finish, sh
 
 app = typer.Typer(help="Export reporting context and optional convenience renderings.")
 
+REPORTING_GUIDANCE_COMMAND = "premortem docs show reporting"
+CONVENIENCE_WARNING = (
+    "This renderer is inspection-only. Do not present it as the final report; "
+    "author an audience-specific narrative from report-context.json."
+)
+
 
 def _write_context(store, output: Path | None) -> tuple[dict, list[str], Path, Path]:
     context, warnings = build_report_context(store)
@@ -56,9 +62,20 @@ def generate_context(
             "research_items": len((context["evidence"]["research_agenda"] or {}).get("rows", [])),
         },
         "reporting_brief": context["reporting_brief"],
+        "required_handoff": (
+            "Give the canonical context bundle and audience requirements to a "
+            "report-writing agent. Do not use convenience Markdown or HTML as the final report."
+        ),
     }
     if json_flag:
-        finish(command, data, True, quiet, warnings=warnings)
+        finish(
+            command,
+            data,
+            True,
+            quiet,
+            warnings=warnings,
+            next_steps=[REPORTING_GUIDANCE_COMMAND],
+        )
         return
     if not quiet:
         render_kv_panel(
@@ -90,7 +107,18 @@ def generate_markdown(
     except PremortemError as err:
         fail(command, err, json_flag)
     if json_flag:
-        finish(command, {"markdown": markdown, "output_path": str(output) if output else None}, True, quiet, warnings=warnings)
+        finish(
+            command,
+            {
+                "markdown": markdown,
+                "output_path": str(output) if output else None,
+                "artifact_role": "inspection_only",
+            },
+            True,
+            quiet,
+            warnings=[*warnings, CONVENIENCE_WARNING],
+            next_steps=[REPORTING_GUIDANCE_COMMAND],
+        )
         return
     if not quiet:
         if output:
@@ -116,9 +144,20 @@ def generate_html(
         store.write_text(out_path, render_html(context))
     except PremortemError as err:
         fail(command, err, json_flag)
-    data = {"format": "html", "output_path": str(out_path)}
+    data = {
+        "format": "html",
+        "output_path": str(out_path),
+        "artifact_role": "inspection_only",
+    }
     if json_flag:
-        finish(command, data, True, quiet, warnings=warnings)
+        finish(
+            command,
+            data,
+            True,
+            quiet,
+            warnings=[*warnings, CONVENIENCE_WARNING],
+            next_steps=[REPORTING_GUIDANCE_COMMAND],
+        )
         return
     if not quiet:
         render_kv_panel("HTML report", [("Output", str(out_path))])
