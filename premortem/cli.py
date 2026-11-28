@@ -19,11 +19,14 @@ from .commands.reason import app as reason_app
 from .commands.report import app as report_app
 from .commands.score import app as score_app
 from .commands.status import app as status_app
-from .commands.workflow import app as workflow_app
+from .commands.workflow import app as workflow_app, next_command
+from .commands.agent_start import agent_start
 from .renderer import emit_json
 from .store import PremortemError, error_envelope
 
 app = typer.Typer(help="Gary Klein style pre-mortem analysis CLI.")
+app.command("guide")(agent_start)
+app.command("next")(next_command)
 app.add_typer(agent_start_app)
 app.add_typer(agent_end_app)
 app.add_typer(init_app)
