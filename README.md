@@ -7,6 +7,8 @@
 
 premortem runs a Gary Klein-style pre-mortem workflow for decisions, launches, projects, and strategies: define the imagined failure, generate stakeholder personas, elicit failure reasons, build a causal graph, score nodes, create mitigations, form a research agenda, and render a report. The agent uses it as an active facilitator, stopping at approval checkpoints before escalating from imagined failure to mitigations and final recommendations.
 
+Planning a study with Premortem? Read the [workflow guide](AGENT.md) before drafting the plan. It is available before installation.
+
 ## Copy and paste into Codex or Claude Code
 
 ```text
